@@ -1,0 +1,11 @@
+# Voorkom dat er scripts worden uitgevoerd vanuit de uploads-map
+<FilesMatch "\.(php|phtml|php\d|phar|cgi|pl|py|sh|html?|svg|js)$">
+    Require all denied
+</FilesMatch>
+
+Options -Indexes
+
+# Browser moet het opgegeven bestandstype aanhouden (geen "raden")
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>

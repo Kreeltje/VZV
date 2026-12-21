@@ -1,0 +1,27 @@
+---
+import Basis from '../layouts/Basis.astro';
+import PaginaKop from '../components/PaginaKop.astro';
+import { pad } from '../scripts/pad';
+---
+<Basis titel="Vriendenclub VZV" omschrijving="De Vriendenclub VZV steunt sinds 1990 de vereniging, met name de jeugd en de opleiding van trainers.">
+  <PaginaKop titel="Vriendenclub VZV" boven="Sinds 1990" />
+
+  <div class="container smal">
+    <div class="tekst" id="tekst"><span class="skelet" style="width: 90%;"></span><br><span class="skelet" style="width: 70%;"></span></div>
+    <p class="vraag">Interesse om lid of sponsor te worden? <a href={pad('/contact/')}>Neem contact met ons op</a>.</p>
+  </div>
+</Basis>
+
+<script>
+  import { inhoud, type Vriendenclub } from '../scripts/inhoud';
+
+  inhoud<Vriendenclub>('vriendenclub').then((v) => {
+    document.getElementById('tekst')!.innerHTML = v.html;
+  }).catch(() => { document.getElementById('tekst')!.innerHTML = ''; });
+</script>
+
+<style>
+  .smal { max-width: 760px; }
+  .tekst { font-size: 18px; }
+  .vraag { margin-top: 32px; padding: 16px 20px; background: var(--rood-licht); border-radius: var(--radius); font-weight: 600; }
+</style>

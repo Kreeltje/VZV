@@ -1,0 +1,20 @@
+[ {
+  "wedstrijdcode" : 20045084,
+  "wedstrijddatum" : "2025-10-26T10:00:00+0100",
+  "datum" : "2025-10-26 00:00:00.00",
+  "aanvangstijd" : "10:00",
+  "thuisteam" : "Kolping Boys JO11-6",
+  "uitteam" : "Schagen United JO11-4",
+  "thuisteamclubrelatiecode" : "BBFW46U",
+  "uitteamclubrelatiecode" : "BBFX18S",
+  "accommodatie" : "Sportpark De Nollen",
+  "plaats" : "ALKMAAR",
+  "status" : "Te spelen",
+  "wedstrijdnummer" : "98281",
+  "datumopgemaakt" : "26 okt.",
+  "wedstrijd" : "Kolping Boys JO11-6 - Schagen United JO11-4",
+  "thuisteamid" : "270493",
+  "uitteamid" : "257053",
+  "eigenteam" : "false",
+  "meer" : "wedstrijd-informatie?wedstrijdcode=20045084&eigenwedstrijden=nee&poulecode=799119"
+} ]

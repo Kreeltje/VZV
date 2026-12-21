@@ -1,0 +1,158 @@
+:root {
+  /* Rood en zwart zijn de kleuren uit het logo; rood-tekst is dezelfde tint iets donkerder,
+     zodat kleine rode tekst ook op lichte vlakken goed leesbaar blijft. */
+  --rood: #e3000f;
+  --rood-tekst: #c4000d;
+  --rood-donker: #a8000b;
+  --rood-licht: #fde7e8;
+  --inkt: #1a1a18;
+  --grijs-tekst: #555551;
+  --grijs-zacht: #8a8a85;
+  --lijn: #e6e6e3;
+  --lijn-zacht: #eeeeeb;
+  --vlak: #f4f4f2;
+  --wit: #ffffff;
+  --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --body: 'Barlow', system-ui, sans-serif;
+  --radius: 10px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+/* Bij doorspringen naar #teams, #programma enz. ruimte laten voor de vaste kop */
+html { scroll-padding-top: 96px; scroll-behavior: smooth; }
+@media (max-width: 900px) { html { scroll-padding-top: 84px; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  font-family: var(--body);
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--inkt);
+  background: var(--wit);
+}
+
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--rood-tekst); }
+a:hover { color: var(--rood-donker); }
+
+.container { max-width: 1200px; margin: 0 auto; padding-inline: 24px; }
+@media (max-width: 600px) { .container { padding-inline: 16px; } }
+
+.kop {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 800;
+  font-style: italic;
+  text-transform: uppercase;
+  line-height: 1;
+}
+.kop-xl { font-size: clamp(46px, 8vw, 76px); line-height: 0.95; }
+.kop-l { font-size: clamp(34px, 6vw, 48px); }
+.kop-m { font-size: clamp(28px, 4vw, 36px); }
+
+.label {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--rood-tekst);
+}
+
+.knop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 6px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  border: 2px solid transparent;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+.knop-rood { background: var(--rood); color: var(--wit); }
+.knop-rood:hover { background: var(--rood-donker); color: var(--wit); }
+.knop-rand { border-color: var(--wit); color: var(--wit); }
+.knop-rand:hover { background: var(--wit); color: var(--inkt); }
+
+/* De vier strepen uit het logo, in exact dezelfde verhouding (gemeten in logo.png, in px):
+   dikte 15,1 / 10,65 / 7,53 / 4,51, tussenruimte 6,13 / 7,5 / 8,2. Schuin weglopend: elke streep
+   begint iets verder naar rechts. --s is de schaal: 1 = even groot als in het logo (350 px breed). */
+.strepen {
+  --s: 1.6;
+  position: absolute;
+  right: -40px;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+.strepen span { background: var(--rood); transform: skewX(-20deg); }
+.strepen span:nth-child(1) { height: calc(15.1px * var(--s)); }
+.strepen span:nth-child(2) { height: calc(10.65px * var(--s)); margin-top: calc(6.13px * var(--s)); margin-left: calc(25px * var(--s)); }
+.strepen span:nth-child(3) { height: calc(7.53px * var(--s)); margin-top: calc(7.5px * var(--s)); margin-left: calc(50px * var(--s)); }
+.strepen span:nth-child(4) { height: calc(4.51px * var(--s)); margin-top: calc(8.2px * var(--s)); margin-left: calc(75px * var(--s)); }
+@media (max-width: 720px) { .strepen { display: none; } }
+
+/* Laad-skelet voor gegevens die nog binnenkomen */
+.skelet {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--lijn-zacht);
+  animation: puls 1.4s ease-in-out infinite;
+}
+@keyframes puls { 50% { opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .skelet { animation: none; } }
+
+/* Tekstpagina's */
+.tekst { max-width: 760px; }
+.tekst h2 { font-size: 22px; margin: 32px 0 8px; }
+.tekst p, .tekst ul, .tekst ol { margin: 0 0 16px; }
+.tekst li { margin-bottom: 6px; }
+
+.tabel-wrap { overflow-x: auto; border: 1px solid var(--lijn); border-radius: var(--radius); margin-bottom: 24px; }
+.tabel { width: 100%; border-collapse: collapse; font-size: 16px; }
+.tabel th { background: var(--inkt); color: var(--wit); text-align: left; padding: 12px 16px; font-weight: 700; white-space: nowrap; }
+.tabel td { padding: 12px 16px; border-top: 1px solid var(--lijn-zacht); }
+.tabel .num { text-align: center; }
+.tabel tr.eigen td { background: var(--rood-licht); font-weight: 700; }
+
+/* Zaalvoetbal: datum nog niet definitief bij de SZVV (gestippeld = voorlopig, net als in een agenda) */
+.voorbehoud-label { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 4px; border: 1px dashed currentColor; color: var(--grijs-tekst); font-size: 11px; font-weight: 700; font-style: italic; line-height: 1.3; text-transform: uppercase; letter-spacing: 0.06em; vertical-align: 2px; white-space: nowrap; cursor: help; }
+/* Zaalcompetitie: zwart labeltje "ZAAL" achter een wedstrijd */
+.zaal-label { display: inline-block; margin-left: 6px; padding: 2px 6px; border-radius: 4px; background: var(--inkt); color: var(--wit); font-size: 11px; font-weight: 700; line-height: 1.3; text-transform: uppercase; letter-spacing: 0.06em; vertical-align: 2px; white-space: nowrap; }
+
+/* Contactpersonen (bestuur, vertrouwenspersonen) */
+.personen { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+.persoon-kaart { background: var(--vlak); border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
+.persoon-naam { margin: 4px 0; font-size: 20px; font-weight: 700; }
+.persoon-kaart .label { margin: 0; }
+
+/* Venster "Wedstrijd delen" (wordt door scripts/delen.ts aangemaakt) */
+.deel-venster { width: min(440px, calc(100vw - 32px)); border: 0; border-radius: 12px; padding: 0; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35); }
+.deel-venster::backdrop { background: rgba(0, 0, 0, 0.6); }
+.deel-venster form { display: flex; flex-direction: column; gap: 14px; padding: 24px; border-top: 8px solid var(--rood); }
+.deel-venster h2 { font-size: 32px; }
+.deel-venster p { margin: 0; }
+.deel-wedstrijd { font-weight: 700; }
+.deel-veld { display: flex; flex-direction: column; gap: 6px; font-weight: 700; }
+.deel-veld input { font: inherit; font-size: 22px; font-weight: 700; padding: 10px 12px; border: 2px solid var(--lijn); border-radius: 8px; max-width: 180px; }
+.deel-veld input:focus { outline: none; border-color: var(--inkt); }
+.deel-hint { font-size: 15px; color: var(--grijs-tekst); }
+.deel-vink { display: flex; align-items: center; gap: 10px; font-weight: 700; cursor: pointer; }
+.deel-vink input { width: 22px; height: 22px; margin: 0; accent-color: var(--rood); }
+.deel-tijd { display: flex; flex-direction: column; gap: 14px; }
+.deel-tijd.uit { opacity: 0.4; }
+.deel-knoppen { display: flex; gap: 10px; margin-top: 6px; }
+.deel-knoppen .knop { flex: 1; padding: 0 12px; }
+.deel-annuleer { border-color: var(--lijn); color: var(--inkt); background: var(--wit); }
+.deel-annuleer:hover { border-color: var(--inkt); }
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); border: 0; }

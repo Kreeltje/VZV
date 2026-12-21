@@ -1,0 +1,20 @@
+[ {
+  "wedstrijdcode" : 20853982,
+  "wedstrijddatum" : "2026-10-17T13:00:00+0200",
+  "datum" : "2026-10-17 00:00:00.00",
+  "aanvangstijd" : "13:00",
+  "thuisteam" : "Nieuwe Niedorp O16-1",
+  "uitteam" : "Con Zelo O16-1",
+  "thuisteamclubrelatiecode" : "BBFW662",
+  "uitteamclubrelatiecode" : "BBFW12H",
+  "accommodatie" : "Sportpark Nieuwe Niedorp",
+  "plaats" : "NIEUWE NIEDORP",
+  "status" : "Te spelen",
+  "wedstrijdnummer" : "35414",
+  "datumopgemaakt" : "17 okt.",
+  "wedstrijd" : "Nieuwe Niedorp O16-1 - Con Zelo O16-1",
+  "thuisteamid" : "345369",
+  "uitteamid" : "307232",
+  "eigenteam" : "false",
+  "meer" : "wedstrijd-informatie?wedstrijdcode=20853982&eigenwedstrijden=nee&poulecode=838140"
+} ]

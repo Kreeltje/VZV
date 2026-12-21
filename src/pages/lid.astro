@@ -1,0 +1,56 @@
+---
+import Basis from '../layouts/Basis.astro';
+import PaginaKop from '../components/PaginaKop.astro';
+import Aanmeldformulier from '../components/Aanmeldformulier.astro';
+---
+<Basis titel="Lid worden" omschrijving="Word lid van voetbalvereniging VZV. Bekijk de contributie en meld je online aan.">
+  <PaginaKop titel="Lid worden" boven="Lidmaatschap" />
+
+  <div class="container rij">
+    <div class="links">
+      <div class="tekst" id="intro"><span class="skelet" style="width: 90%;"></span><br><span class="skelet" style="width: 70%;"></span></div>
+      <div class="tekst let-op" id="letop" hidden></div>
+
+      <h2 class="kop kop-m" id="aanmelden" style="margin: 40px 0 24px;">Aanmeldformulier</h2>
+      <Aanmeldformulier />
+      <p style="margin-top: 32px;">Vragen over je aanmelding? Mail naar <a href="mailto:ledenadministratie@vzvvoetbal.nl">ledenadministratie@vzvvoetbal.nl</a>.</p>
+    </div>
+
+    <aside class="rechts">
+      <div class="tabel-wrap">
+        <table class="tabel">
+          <thead><tr><th colspan="2" id="seizoen">Contributie</th></tr></thead>
+          <tbody id="contributie">
+            {Array.from({ length: 6 }, () => <tr><td><span class="skelet"></span></td><td><span class="skelet" style="width: 50px;"></span></td></tr>)}
+          </tbody>
+        </table>
+      </div>
+    </aside>
+  </div>
+</Basis>
+
+<script>
+  import { inhoud, esc, contributieVanNu, type Lidmaatschap, type Contributie } from '../scripts/inhoud';
+
+  inhoud<Lidmaatschap>('lidmaatschap').then((l) => {
+    document.getElementById('intro')!.innerHTML = l.intro;
+    const letop = document.getElementById('letop')!;
+    letop.innerHTML = l.letop;
+    letop.hidden = !l.letop;
+  }).catch(() => { document.getElementById('intro')!.innerHTML = ''; });
+
+  inhoud<Contributie>('contributie').then(contributieVanNu).then((c) => {
+    document.getElementById('seizoen')!.textContent = c.seizoen ? `Contributie ${c.seizoen}` : 'Contributie';
+    document.getElementById('contributie')!.innerHTML = c.rijen
+      .map((r) => `<tr><td>${esc(r.geboortejaar)}</td><td style="text-align: right; white-space: nowrap;">${esc(r.bedrag)}</td></tr>`)
+      .join('');
+  }).catch(() => {});
+</script>
+
+<style>
+  .rij { display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; }
+  .links { flex: 999 1 520px; min-width: 0; }
+  .rechts { flex: 1 1 300px; min-width: 0; }
+  .let-op { background: var(--rood-licht); border-radius: var(--radius); padding: 16px 20px; margin-top: 16px; }
+  .let-op :global(p:last-child) { margin-bottom: 0; }
+</style>

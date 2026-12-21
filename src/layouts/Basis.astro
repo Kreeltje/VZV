@@ -1,0 +1,238 @@
+---
+import '../styles/global.css';
+import site from '../data/site.json';
+import { pad } from '../scripts/pad';
+
+interface Props {
+  titel?: string;
+  omschrijving?: string;
+}
+const { titel, omschrijving = 'Voetbalvereniging VZV: programma, teams, lid worden en contact.' } = Astro.props;
+const paginaTitel = titel ? `${titel} | VZV` : 'Voetbalvereniging VZV';
+
+const menu = [
+  { label: 'Teams', href: pad('/#teams') },
+  { label: 'Programma', href: pad('/#programma') },
+  { label: 'Zaalvoetbal', href: pad('/zaalvoetbal/'), pagina: true, zaalvoetbal: true },
+];
+// Uitklapmenu "Club"
+const club = [
+  { label: 'Lid worden', href: pad('/lid/') },
+  { label: 'Contact', href: pad('/contact/') },
+  { label: 'Vriendenclub', href: pad('/vriendenclub/') },
+  { label: 'Gedragsregels', href: pad('/gedragsregels/') },
+  { label: 'Vertrouwenspersonen', href: pad('/gedragsregels/?pagina=vertrouwenspersonen') },
+];
+const huidigPad = Astro.url.pathname;
+const inClub = club.some((c) => huidigPad.startsWith(c.href.split('?')[0]));
+---
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{paginaTitel}</title>
+  <meta name="description" content={omschrijving}>
+  <link rel="icon" href={pad('/favicon.ico')}>
+  <!-- Installeerbaar als app -->
+  <link rel="manifest" href={pad('/manifest.webmanifest')}>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="apple-touch-icon" href={pad('/icons/apple-touch-icon.png')}>
+  <meta name="apple-mobile-web-app-title" content="VZV">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="site-kop">
+    <div class="container kop-rij">
+      <a href={pad('/')} class="logo-link" aria-label="VZV home">
+        <img src={pad('/logo.png')} alt="Voetbalvereniging VZV" width="350" height="150">
+      </a>
+      <button class="menu-knop" type="button" aria-expanded="false" aria-controls="hoofdmenu">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+        Menu
+      </button>
+      <nav id="hoofdmenu" class="menu" aria-label="Hoofdmenu">
+        <a href={pad('/#afgelastingen')} class="afgelast-link" id="afgelast-link" hidden></a>
+        {menu.map((item) => (
+          <a href={item.href} aria-current={item.pagina && huidigPad.startsWith(item.href) ? 'page' : undefined}
+            data-zaalvoetbal={item.zaalvoetbal ? '' : undefined} hidden={item.zaalvoetbal || undefined}>{item.label}</a>
+        ))}
+        <div class="sub">
+          <button type="button" class="sub-knop" aria-expanded="false" aria-controls="clubmenu" data-actief={inClub ? '' : undefined}>
+            Club
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+          </button>
+          <div class="sub-lijst" id="clubmenu">
+            {club.map((c) => <a href={c.href}>{c.label}</a>)}
+          </div>
+        </div>
+        <a href={site.shopUrl} class="shop" target="_blank" rel="noopener">
+          Clubshop
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"></path></svg>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <slot />
+  </main>
+
+  <footer class="site-voet">
+    <div class="voet-streep"></div>
+    <div class="container voet-rij">
+      <div class="voet-blok">
+        <p class="kop voet-naam">VV VZV</p>
+        <p>{site.sportpark}<br><a href={site.routeUrl}>Routebeschrijving</a></p>
+      </div>
+      <div class="voet-blok">
+        <p class="voet-titel">Club</p>
+        <a href={pad('/lid/')}>Lidmaatschap</a>
+        <a href={pad('/vriendenclub/')}>Vriendenclub VZV</a>
+        <a href={pad('/zaalvoetbal/')} data-zaalvoetbal hidden>Zaalvoetbal</a>
+        <a href={pad('/contact/')}>Contact</a>
+        <a href={site.shopUrl} target="_blank" rel="noopener">Clubshop</a>
+      </div>
+      <div class="voet-blok">
+        <p class="voet-titel">Gedragsregels</p>
+        <a href={pad('/gedragsregels/?pagina=huisregels-alcohol-kantine')}>Huisregels alcohol kantine</a>
+        <a href={pad('/gedragsregels/?pagina=vertrouwenspersonen')}>Vertrouwenspersonen</a>
+        <a href={pad('/gedragsregels/')}>Alle gedragsregels</a>
+      </div>
+      <div class="voet-blok" id="app-blok" hidden>
+        <p class="voet-titel">App</p>
+        <p>Zet VZV op je beginscherm: programma en uitslagen met één tik.</p>
+        <button type="button" class="app-knop" id="app-knop" hidden>Installeer de VZV-app</button>
+        <p class="app-hulp" id="app-hulp" hidden>Tik in Safari onderaan op <strong>Delen</strong> <span aria-hidden="true">(□↑)</span> en kies <strong>Zet op beginscherm</strong>.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Laat de server de Sportlink-cache verversen als die oud is (niet wachten op het antwoord).
+    if (!import.meta.env.DEV) fetch(pad('/voetbal.nl/ververs.php'), { keepalive: true }).catch(() => {});
+
+    // Rode menulink zolang er wedstrijden zijn afgelast
+    import { afgelastingen, zaalvoetbal } from '../scripts/sportlink';
+    import { pad } from '../scripts/pad';
+    afgelastingen().then((lijst) => {
+      if (!lijst.length) return;
+      const link = document.getElementById('afgelast-link')!;
+      link.textContent = `Afgelastingen (${lijst.length})`;
+      link.hidden = false;
+    }).catch(() => {});
+
+    // Zaalvoetbal alleen in het menu zolang die competitie loopt (tot 2 weken na de laatste wedstrijd).
+    // De vorige uitkomst staat in localStorage, zodat de link niet pas na het laden verschijnt.
+    const toonZaalvoetbal = (aan: boolean) =>
+      document.querySelectorAll<HTMLElement>('[data-zaalvoetbal]').forEach((a) => { a.hidden = !aan; });
+    try { if (localStorage.getItem('vzv-zaalvoetbal') === '1') toonZaalvoetbal(true); } catch {}
+    zaalvoetbal().then((z) => {
+      const aan = z.teams.length > 0;
+      toonZaalvoetbal(aan);
+      try { localStorage.setItem('vzv-zaalvoetbal', aan ? '1' : '0'); } catch {}
+    });
+
+    const knop = document.querySelector<HTMLButtonElement>('.menu-knop');
+    const menu = document.getElementById('hoofdmenu');
+    const zetMenu = (open: boolean) => {
+      knop?.setAttribute('aria-expanded', String(open));
+      menu?.classList.toggle('open', open);
+    };
+    knop?.addEventListener('click', () => zetMenu(knop.getAttribute('aria-expanded') !== 'true'));
+    // Uitklapmenu "Club": openen met een klik, dicht bij klik ernaast of Escape
+    const subKnop = document.querySelector<HTMLButtonElement>('.sub-knop');
+    const zetSub = (open: boolean) => subKnop?.setAttribute('aria-expanded', String(open));
+    subKnop?.addEventListener('click', () => zetSub(subKnop.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('.sub')) zetSub(false); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && subKnop?.getAttribute('aria-expanded') === 'true') { zetSub(false); subKnop.focus(); }
+    });
+
+    // Na het kiezen van een menu-item het menu weer dichtklappen (anders ligt het over de pagina)
+    menu?.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) { zetMenu(false); zetSub(false); } });
+
+    // Installeerbaar als app (service worker in /sw.js)
+    if ('serviceWorker' in navigator && !import.meta.env.DEV) navigator.serviceWorker.register(pad('/sw.js')).catch(() => {});
+
+    // Installatieknop in de voettekst: Android/desktop krijgen een knop, iPhone/iPad uitleg.
+    const appBlok = document.getElementById('app-blok')!;
+    const appKnop = document.getElementById('app-knop')!;
+    const alsApp = matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone === true;
+    let installatie: any = null;
+    if (!alsApp) {
+      addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        installatie = e;
+        appBlok.hidden = appKnop.hidden = false;
+      });
+      const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (ios) appBlok.hidden = document.getElementById('app-hulp')!.hidden = false;
+    }
+    appKnop.addEventListener('click', async () => {
+      if (!installatie) return;
+      installatie.prompt();
+      await installatie.userChoice;
+      installatie = null;
+      appBlok.hidden = true;
+    });
+    addEventListener('appinstalled', () => { appBlok.hidden = true; });
+  </script>
+</body>
+</html>
+
+<style>
+  .site-kop { background: var(--wit); border-bottom: 1px solid var(--lijn); position: sticky; top: 0; z-index: 10; }
+  .kop-rij { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; padding-block: 14px; }
+  .logo-link img { height: 56px; width: auto; }
+  .menu { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; font-weight: 600; }
+  .menu a { color: var(--inkt); text-decoration: none; padding-block: 8px; }
+  .menu a:hover, .menu a[aria-current='page'] { color: var(--rood-tekst); }
+  .menu .afgelast-link { color: var(--rood-tekst); font-weight: 700; }
+  .menu .afgelast-link[hidden] { display: none; }
+  [data-zaalvoetbal][hidden] { display: none !important; }
+  .menu .shop { display: inline-flex; align-items: center; gap: 6px; background: var(--inkt); color: var(--wit); padding: 10px 16px; border-radius: 6px; }
+  .menu .shop:hover { background: var(--rood); color: var(--wit); }
+  .sub { position: relative; }
+  .sub-knop { display: inline-flex; align-items: center; gap: 4px; padding: 8px 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--inkt); cursor: pointer; }
+  .sub-knop:hover, .sub-knop[data-actief] { color: var(--rood-tekst); }
+  .sub-knop svg { transition: transform 0.15s; }
+  .sub-knop[aria-expanded='true'] svg { transform: rotate(180deg); }
+  .sub-lijst { display: none; position: absolute; top: 100%; left: -16px; min-width: 220px; padding: 8px 0; background: var(--wit); border: 1px solid var(--lijn); border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12); z-index: 20; }
+  .sub-knop[aria-expanded='true'] + .sub-lijst { display: block; }
+  .menu .sub-lijst a { display: block; padding: 10px 16px; }
+  .menu .sub-lijst a:hover { background: var(--vlak); }
+  .menu-knop { display: none; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 2px solid var(--inkt); border-radius: 6px; background: none; font: inherit; font-weight: 700; color: var(--inkt); cursor: pointer; }
+
+  @media (max-width: 900px) {
+    .logo-link img { height: 44px; }
+    .menu-knop { display: inline-flex; }
+    .menu { display: none; flex-basis: 100%; flex-direction: column; align-items: stretch; gap: 0; padding-bottom: 8px; }
+    .menu.open { display: flex; }
+    .menu a { padding: 12px 0; border-top: 1px solid var(--lijn-zacht); }
+    /* Op de telefoon klapt "Club" open binnen het menu, ingesprongen */
+    .sub-knop { width: 100%; justify-content: space-between; padding: 12px 0; border-top: 1px solid var(--lijn-zacht); }
+    .sub-lijst { position: static; min-width: 0; padding: 0 0 0 16px; border: 0; border-radius: 0; box-shadow: none; }
+    .menu .sub-lijst a { padding: 12px 0; }
+    .menu .sub-lijst a:hover { background: none; }
+    .menu .shop { margin-top: 8px; justify-content: center; padding: 12px 16px; }
+  }
+
+  .site-voet { background: var(--inkt); color: #d9d9d6; margin-top: 72px; }
+  .voet-streep { height: 6px; background: var(--rood); }
+  .voet-rij { display: flex; flex-wrap: wrap; gap: 32px 40px; justify-content: space-between; padding-block: 48px; }
+  .voet-blok { flex: 1 1 200px; display: flex; flex-direction: column; gap: 10px; }
+  .voet-blok p { margin: 0; }
+  .voet-blok a { color: #d9d9d6; }
+  .voet-blok a:hover { color: var(--wit); }
+  .voet-naam { font-size: 32px; color: var(--wit); }
+  .voet-titel { font-weight: 700; color: var(--wit); text-transform: uppercase; letter-spacing: 0.08em; font-size: 14px; }
+  .voet-blok[hidden], .voet-blok [hidden] { display: none; }
+  .app-knop { align-self: flex-start; min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: var(--rood); color: var(--wit); font: inherit; font-weight: 700; cursor: pointer; }
+  .app-knop:hover { background: var(--rood-donker); }
+  .app-hulp strong { color: var(--wit); }
+</style>

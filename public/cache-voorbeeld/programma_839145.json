@@ -1,0 +1,20 @@
+[ {
+  "wedstrijdcode" : 20861489,
+  "wedstrijddatum" : "2026-10-17T12:30:00+0200",
+  "datum" : "2026-10-17 00:00:00.00",
+  "aanvangstijd" : "12:30",
+  "thuisteam" : "Koog (de) O15-1JM",
+  "uitteam" : "Schagen United O15-3",
+  "thuisteamclubrelatiecode" : "BBFW64Y",
+  "uitteamclubrelatiecode" : "BBFX18S",
+  "accommodatie" : "Sportpark De Koog",
+  "plaats" : "DE KOOG",
+  "status" : "Te spelen",
+  "wedstrijdnummer" : "42921",
+  "datumopgemaakt" : "17 okt.",
+  "wedstrijd" : "Koog (de) O15-1JM - Schagen United O15-3",
+  "thuisteamid" : "312497",
+  "uitteamid" : "257039",
+  "eigenteam" : "false",
+  "meer" : "wedstrijd-informatie?wedstrijdcode=20861489&eigenwedstrijden=nee&poulecode=839145"
+} ]

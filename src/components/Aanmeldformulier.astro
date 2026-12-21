@@ -1,0 +1,255 @@
+---
+// Aanmelden als lid via Sportlink. De serverkant staat in public/voetbal.nl/aanmelden.php.
+const vrijwilligerswerk = [
+  'Trainer/Coach',
+  'Scheidsrechter/Spelleider',
+  'Bestuursfunctie (indien beschikbaar)',
+  'Onderhoudswerkzaamheden Sportpark',
+  'De club mag mij benaderen voor vrijwilligerswerk',
+];
+---
+<form id="aanmeldformulier" class="formulier" novalidate>
+  <fieldset>
+    <legend>Gegevens</legend>
+    <div class="velden">
+      <label class="veld v4">Voornaam *<input name="voornaam" required autocomplete="given-name"></label>
+      <label class="veld v4">Tussenvoegsel<input name="tussenvoegsel"></label>
+      <label class="veld v4">Achternaam *<input name="achternaam" required autocomplete="family-name"></label>
+      <label class="veld v6">Geslacht *
+        <select name="geslacht" required>
+          <option value="M">Man</option>
+          <option value="V">Vrouw</option>
+        </select>
+      </label>
+      <label class="veld v6">Geboortedatum *<input type="date" name="geboortedatum" required autocomplete="bday"></label>
+      <label class="veld v6">Nationaliteit *
+        <select name="nationaliteit" required>
+          <option value="">Laden…</option>
+        </select>
+      </label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Adres en contact</legend>
+    <div class="velden">
+      <label class="veld v6">Postcode *<input name="postcode" required autocomplete="postal-code" maxlength="7"></label>
+      <label class="veld v3">Huisnummer *<input name="huisnummer" type="number" min="1" required inputmode="numeric"></label>
+      <label class="veld v3">Toevoeging<input name="nummertoevoeging"></label>
+      <p class="adres v12" id="adres" aria-live="polite" hidden></p>
+      <input type="hidden" name="straatnaam">
+      <input type="hidden" name="plaats">
+      <label class="veld v6">Mobiel / telefoonnummer contactpersoon *<input name="mobielnummer" type="tel" required autocomplete="tel"></label>
+      <label class="veld v6">E-mailadres contactpersoon *<input type="email" name="email" required autocomplete="email"></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Betaling</legend>
+    <div class="velden">
+      <label class="veld v6">IBAN *<input name="iban" required autocomplete="off"></label>
+      <label class="veld v6">Tenaamstelling *<input name="rekeninghouder" required></label>
+      <label class="vink v12"><input type="checkbox" name="incasso" value="ja" required> Ik geef toestemming voor automatische incasso *</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Overig</legend>
+    <div class="velden">
+      <label class="veld v6">Foto toestemming *
+        <select name="foto_toestemming" required>
+          <option value="">Maak een keuze</option>
+          <option>Ja, ik geef toestemming</option>
+          <option>Nee, ik geef geen toestemming</option>
+        </select>
+      </label>
+      <label class="veld v6">Eerder lid van een KNVB-vereniging? *
+        <select name="vorige_club" required>
+          <option>Nee</option>
+          <option>Ja</option>
+        </select>
+      </label>
+      <div class="velden v12" id="vorige-club" hidden>
+        <label class="veld v6">Naam vereniging<input name="vereniging_naam"></label>
+        <label class="veld v3">Lid tot (jaar)<input name="vereniging_tot" inputmode="numeric"></label>
+        <label class="veld v3">Relatienummer<input name="vereniging_relatie"></label>
+      </div>
+
+      <div class="v12" role="group" aria-labelledby="vrijwilliger-kop">
+        <p class="groep-kop" id="vrijwilliger-kop">Vrijwilligerswerk * <span>Kies minimaal één optie.</span></p>
+        {vrijwilligerswerk.map((optie) => (
+          <label class="vink"><input type="checkbox" name="vrijwilligerswerk[]" value={optie}> {optie}</label>
+        ))}
+      </div>
+
+      <label class="veld v12">Opmerkingen
+        <span class="hulp">Kun jij iets extra's betekenen voor de vereniging, bijvoorbeeld met een EHBO-diploma of andere expertise? Of wil je sponsor worden? Zet het hier.</span>
+        <textarea name="vrije_opmerking" rows="5"></textarea>
+      </label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Controle</legend>
+    <div class="velden">
+      <div class="v6 captcha">
+        <img id="captcha-plaatje" alt="Controlecode" hidden>
+        <label class="veld">Typ de code over *<input name="captcha" maxlength="6" required autocomplete="off"></label>
+        <input type="hidden" name="captchaimagestring">
+      </div>
+    </div>
+  </fieldset>
+
+  <p class="melding" id="melding" role="alert" hidden></p>
+  <button class="knop knop-rood" type="submit">Aanmelden</button>
+</form>
+
+<div class="bedankt" id="bedankt" hidden tabindex="-1">
+  <h2 class="kop kop-l">Welkom bij de club!</h2>
+  <p>Bedankt voor je aanmelding. We hebben je gegevens goed ontvangen en doorgestuurd.</p>
+  <p>Binnenkort nemen we contact met je op over het vervolg.</p>
+</div>
+
+<script>
+  import { pad } from '../scripts/pad';
+
+  const URL_SERVER = pad('/voetbal.nl/aanmelden.php');
+  const form = document.getElementById('aanmeldformulier') as HTMLFormElement;
+  const veld = <T extends Element = HTMLInputElement>(naam: string) => form.querySelector<T & Element>(`[name="${naam}"]`)!;
+  const melding = document.getElementById('melding')!;
+
+  const toonMelding = (tekst: string) => { melding.textContent = tekst; melding.hidden = false; melding.scrollIntoView({ block: 'center' }); };
+
+  async function laadFormulier() {
+    try {
+      const res = await fetch(`${URL_SERVER}?actie=formulier`);
+      const data = await res.json();
+      if (!data.ok) throw new Error();
+
+      const img = document.getElementById('captcha-plaatje') as HTMLImageElement;
+      img.src = `data:image/png;base64,${data.captcha}`;
+      img.hidden = false;
+      veld('captchaimagestring').value = data.captchaimagestring;
+
+      const select = veld<HTMLSelectElement>('nationaliteit');
+      select.innerHTML = '';
+      for (const n of data.nationaliteiten) select.add(new Option(n.name, n.value, n.selected, n.selected));
+    } catch {
+      toonMelding('Het formulier kon niet worden geladen. Ververs de pagina of mail naar ledenadministratie@vzvvoetbal.nl.');
+    }
+  }
+  laadFormulier();
+
+  // Vorige vereniging
+  veld<HTMLSelectElement>('vorige_club').addEventListener('change', (e) => {
+    document.getElementById('vorige-club')!.hidden = (e.target as HTMLSelectElement).value !== 'Ja';
+  });
+
+  // Postcode netjes schrijven en adres opzoeken
+  const postcode = veld('postcode');
+  const huisnummer = veld('huisnummer');
+  const adres = document.getElementById('adres')!;
+
+  postcode.addEventListener('input', () => {
+    const v = postcode.value.replace(/\s+/g, '').toUpperCase();
+    postcode.value = v.length > 4 ? `${v.slice(0, 4)} ${v.slice(4, 6)}` : v;
+  });
+
+  async function zoekAdres() {
+    const pc = postcode.value.replace(/\s+/g, '');
+    const nr = huisnummer.value;
+    veld('straatnaam').value = '';
+    veld('plaats').value = '';
+    if (!/^[1-9][0-9]{3}[A-Z]{2}$/.test(pc) || !nr) { adres.hidden = true; return; }
+
+    try {
+      const res = await fetch(`${URL_SERVER}?actie=postcode&postcode=${pc}&huisnummer=${encodeURIComponent(nr)}`);
+      const a = await res.json();
+      if (!a.ok) throw new Error();
+      veld('straatnaam').value = a.straat;
+      veld('plaats').value = a.plaats;
+      const toevoeging = veld('nummertoevoeging').value;
+      adres.textContent = `${a.straat} ${a.huisnummer}${a.huisletter}${toevoeging ? ` ${toevoeging}` : ''}, ${a.postcode} ${a.plaats}`;
+      adres.classList.remove('fout');
+    } catch {
+      adres.textContent = 'Adres niet gevonden. Controleer postcode en huisnummer.';
+      adres.classList.add('fout');
+    }
+    adres.hidden = false;
+  }
+  postcode.addEventListener('blur', zoekAdres);
+  huisnummer.addEventListener('blur', zoekAdres);
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    melding.hidden = true;
+
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+    if (!form.querySelector('[name="vrijwilligerswerk[]"]:checked')) {
+      toonMelding('Kies bij vrijwilligerswerk minimaal één optie.');
+      return;
+    }
+    if (!veld('straatnaam').value) {
+      toonMelding('We konden je adres niet vinden. Controleer postcode en huisnummer.');
+      return;
+    }
+
+    const knop = form.querySelector('button')!;
+    knop.disabled = true;
+    knop.textContent = 'Bezig met versturen…';
+    try {
+      const res = await fetch(URL_SERVER, { method: 'POST', body: new FormData(form) });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.melding);
+      form.hidden = true;
+      const bedankt = document.getElementById('bedankt')!;
+      bedankt.hidden = false;
+      bedankt.focus();
+    } catch (err) {
+      toonMelding((err as Error).message || 'Verzenden mislukt. Probeer het opnieuw.');
+      veld('captcha').value = '';
+      laadFormulier(); // een captcha is maar één keer geldig
+    } finally {
+      knop.disabled = false;
+      knop.textContent = 'Aanmelden';
+    }
+  });
+</script>
+
+<style>
+  .formulier { display: flex; flex-direction: column; gap: 28px; }
+  fieldset { border: 0; padding: 0; margin: 0; }
+  legend { font-weight: 700; font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rood-tekst); margin-bottom: 12px; padding: 0; }
+  .velden { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+  .velden[hidden] { display: none; }
+  .v3 { grid-column: span 3; } .v4 { grid-column: span 4; } .v6 { grid-column: span 6; } .v12 { grid-column: span 12; }
+  @media (max-width: 640px) { .v3, .v4, .v6 { grid-column: span 12; } }
+
+  .veld { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 15px; }
+  .veld input, .veld select, .veld textarea {
+    font: inherit; font-weight: 400; font-size: 16px; color: var(--inkt);
+    min-height: 48px; padding: 10px 12px; border: 2px solid var(--lijn); border-radius: 6px; background: var(--wit); width: 100%;
+  }
+  .veld textarea { resize: vertical; }
+  .veld input:focus, .veld select:focus, .veld textarea:focus { outline: none; border-color: var(--inkt); }
+  .hulp { font-weight: 400; color: var(--grijs-tekst); font-size: 14px; }
+
+  .vink { display: flex; gap: 10px; align-items: flex-start; min-height: 32px; padding-block: 4px; cursor: pointer; }
+  .vink input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--rood); flex: none; }
+  .groep-kop { margin: 0 0 6px; font-weight: 600; font-size: 15px; }
+  .groep-kop span { font-weight: 400; color: var(--grijs-tekst); }
+
+  .adres { margin: 0; padding: 12px 16px; border-radius: 6px; background: var(--vlak); font-weight: 600; }
+  .adres.fout { background: var(--rood-licht); color: var(--rood-donker); }
+  .captcha { display: flex; flex-direction: column; gap: 12px; }
+  .captcha img { max-width: 240px; border: 1px solid var(--lijn); border-radius: 6px; }
+
+  .melding { margin: 0; padding: 14px 18px; border-radius: 6px; background: var(--rood-licht); color: var(--rood-donker); font-weight: 600; }
+  .formulier button { align-self: flex-start; }
+  .formulier button:disabled { opacity: 0.6; cursor: wait; }
+  .bedankt { padding: 40px 0; outline: none; }
+  .bedankt p { font-size: 19px; }
+</style>

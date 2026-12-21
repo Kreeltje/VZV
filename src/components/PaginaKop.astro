@@ -1,0 +1,16 @@
+---
+interface Props { titel: string; boven?: string; }
+const { titel, boven } = Astro.props;
+---
+<section class="pagina-kop">
+  <div class="strepen" aria-hidden="true" style="--s: 1.2; bottom: 32px; width: 360px;"><span></span><span></span><span></span><span></span></div>
+  <div class="container in">
+    {boven && <p class="label" style="color: var(--rood);">{boven}</p>}
+    <h1 class="kop kop-xl">{titel}</h1>
+  </div>
+</section>
+
+<style>
+  .pagina-kop { background: var(--inkt); color: var(--wit); position: relative; overflow: hidden; margin-bottom: 40px; }
+  .in { position: relative; padding-block: 48px; display: flex; flex-direction: column; gap: 12px; }
+</style>

@@ -1,0 +1,431 @@
+---
+// Eén pagina voor alle teams: /teams/?team=vzv-o12-1 (zelfde adressen als de oude site).
+import Basis from '../../layouts/Basis.astro';
+import { pad } from '../../scripts/pad';
+import AgendaAbonnement from '../../components/AgendaAbonnement.astro';
+---
+<Basis titel="Team">
+  <section class="team-held">
+    <div class="strepen" aria-hidden="true" style="--s: 1.2; bottom: 36px; width: 420px;"><span></span><span></span><span></span><span></span></div>
+    <div class="container team-held-in">
+      <a class="terug" href={pad('/#teams')}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+        Alle teams
+      </a>
+      <h1 class="kop team-naam" id="team-naam"><span class="skelet" style="width: 280px; height: 64px; background: #333;"></span></h1>
+      <p class="team-klasse" id="team-klasse" hidden></p>
+      <div class="team-knoppen">
+        <button type="button" class="mijn-knop" id="mijn-knop" aria-pressed="false" hidden>
+          <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"></path></svg>
+          <span id="mijn-tekst">Maak dit mijn team</span>
+        </button>
+        <button type="button" class="mijn-knop" id="push-knop" aria-pressed="false" hidden>
+          <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg>
+          <span id="push-tekst">Melding bij afgelasting</span>
+        </button>
+      </div>
+      <p class="push-uitleg" id="push-uitleg" role="status" hidden></p>
+    </div>
+  </section>
+
+  <div class="container team-rij" id="team-inhoud">
+    <div class="team-hoofd">
+      <div class="team-afgelast" id="team-afgelast" hidden></div>
+      <div class="volgende-kaart" id="volgende" hidden></div>
+
+      <div class="filter" id="filter" role="group" aria-label="Welke wedstrijden tonen" hidden>
+        <span class="filter-label">Toon</span>
+        <button type="button" data-filter="poule" aria-pressed="true">Hele poule</button>
+        <button type="button" data-filter="team" aria-pressed="false" id="filter-team">Alleen dit team</button>
+      </div>
+
+      <section aria-labelledby="kop-programma">
+        <h2 class="kop kop-m sectie-kop" id="kop-programma">Programma</h2>
+        <div id="programma"><div class="lijst"><div class="lijst-regel"><span class="skelet"></span></div><div class="lijst-regel"><span class="skelet"></span></div></div></div>
+        <div class="agenda-ruimte">
+          <AgendaAbonnement teamUitAdres titel="Alle wedstrijden in je agenda" tekst="Zet het hele seizoen van dit team in je telefoon, met veld, kleedkamer en scheidsrechter erbij." />
+        </div>
+      </section>
+
+      <section aria-labelledby="kop-uitslagen" id="sectie-uitslagen">
+        <h2 class="kop kop-m sectie-kop" id="kop-uitslagen">Uitslagen</h2>
+        <div id="uitslagen"></div>
+      </section>
+
+      <section aria-labelledby="kop-stand" id="sectie-stand">
+        <h2 class="kop kop-m sectie-kop" id="kop-stand">Stand</h2>
+        <div id="stand"></div>
+      </section>
+
+      <section aria-labelledby="kop-zaalstand" id="sectie-zaalstand" hidden>
+        <h2 class="kop kop-m sectie-kop" id="kop-zaalstand">Stand zaalcompetitie</h2>
+        <div id="zaalstand"></div>
+      </section>
+    </div>
+
+    <aside class="team-zij" id="zij" hidden>
+      <button type="button" class="foto-knop" id="foto-knop" aria-label="Teamfoto groot bekijken">
+        <img id="team-foto" alt="" hidden>
+        <span class="foto-vergroot" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>
+        </span>
+      </button>
+    </aside>
+  </div>
+
+  <dialog class="foto-venster" id="foto-venster" aria-label="Teamfoto">
+    <button type="button" class="foto-sluit" id="foto-sluit" aria-label="Sluiten">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+    </button>
+    <img id="foto-groot" alt="">
+    <a id="foto-origineel" target="_blank" rel="noopener">Origineel openen (groot bestand)</a>
+  </dialog>
+</Basis>
+
+<script>
+  import { team, afgelastingen, kortLabel, dagLabel, esc, waar, tegenstander, elders, tweedeWedstrijd, ZAAL_LABEL, voorbehoud } from '../../scripts/sportlink';
+  import { pad } from '../../scripts/pad';
+  import { routeUrl, wedstrijdDeler, uitslagTekst, afgelastTekst, deelTekst } from '../../scripts/delen';
+  import { mijnTeams, isMijnTeam, wisselMijnTeam } from '../../scripts/mijnteam';
+  import { pushMogelijk, pushGeblokkeerd, meldingenAan, zetMeldingen } from '../../scripts/push';
+
+  const slug = new URLSearchParams(location.search).get('team') ?? '';
+  const $ = (id: string) => document.getElementById(id)!;
+  const teamUrl = `${location.origin}${pad('/teams/')}?team=${encodeURIComponent(slug)}`;
+
+  const ICOON_ROUTE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>';
+  const ICOON_DELEN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path></svg>';
+
+  // Ster "Mijn team": dit team bovenaan de homepage. Meerdere teams kan (ouders met kinderen in verschillende teams).
+  const mijnKnop = $('mijn-knop');
+  const toonMijn = () => {
+    const is = isMijnTeam(slug);
+    mijnKnop.setAttribute('aria-pressed', String(is));
+    $('mijn-tekst').textContent = is ? 'Mijn team' : mijnTeams().length ? 'Ook mijn team' : 'Maak dit mijn team';
+  };
+  mijnKnop.addEventListener('click', () => {
+    wisselMijnTeam(slug);
+    toonMijn();
+  });
+
+  // Pushmelding bij afgelasting van dit team
+  const pushKnop = $('push-knop') as HTMLButtonElement;
+  const pushUitleg = $('push-uitleg');
+  const uitleg = (tekst: string) => { pushUitleg.textContent = tekst; pushUitleg.hidden = !tekst; };
+  const toonPush = (aan: boolean) => {
+    pushKnop.setAttribute('aria-pressed', String(aan));
+    $('push-tekst').textContent = aan ? 'Meldingen staan aan' : 'Melding bij afgelasting';
+  };
+  if (slug && pushMogelijk() !== 'nee') {
+    if (pushMogelijk() === 'ja') meldingenAan(slug).then(toonPush);
+    pushKnop.addEventListener('click', async () => {
+      if (pushMogelijk() === 'beginscherm') {
+        return uitleg('Op een iPhone of iPad werkt dit alleen vanuit de app. Tik in Safari op het deel-icoon en kies "Zet op beginscherm". Open VZV daarna vanaf je beginscherm en tik hier opnieuw.');
+      }
+      if (pushGeblokkeerd()) {
+        return uitleg('Meldingen van deze site zijn geblokkeerd. Zet ze aan in de instellingen van je browser of telefoon en probeer het opnieuw.');
+      }
+      const aan = pushKnop.getAttribute('aria-pressed') !== 'true';
+      pushKnop.disabled = true;
+      const uitkomst = await zetMeldingen(slug, aan);
+      pushKnop.disabled = false;
+      if (uitkomst === 'aan') { toonPush(true); uitleg('Gelukt! Je krijgt zo een testmelding. Bij een afgelasting van dit team hoor je het meteen.'); }
+      if (uitkomst === 'uit') { toonPush(false); uitleg('Meldingen voor dit team staan uit.'); }
+      if (uitkomst === 'geweigerd') uitleg('Zonder toestemming voor meldingen kan dit niet. Je kunt het later opnieuw proberen.');
+      if (uitkomst === 'fout') uitleg('Dat lukte niet. Probeer het later opnieuw.');
+    });
+  }
+
+  const geenTeam = () => {
+    $('team-naam').textContent = 'Team niet gevonden';
+    $('team-inhoud').innerHTML = `<p>Dit team bestaat niet (meer). <a href="${pad('/#teams')}">Bekijk alle teams</a>.</p>`;
+  };
+
+  if (!slug) geenTeam();
+  else Promise.all([team(slug), afgelastingen().catch(() => [])]).then(([t, alleAfgelast]) => {
+    document.title = `${t.naam} | VZV`;
+
+    // Afgelaste wedstrijden van dit team bovenaan, met een knop om ze in de teamapp te delen
+    const afgelast = alleAfgelast.filter((w) => w.thuis === t.naam || w.uit === t.naam)
+      .sort((a, b) => a.datum.getTime() - b.datum.getTime());
+    const afgelastCodes = new Set(afgelast.map((w) => w.code));
+    if (afgelast.length) {
+      $('team-afgelast').innerHTML = `
+        <div class="afgelast-kop">
+          <h2>Afgelast</h2>
+          <button type="button" class="afgelast-deel" id="deel-afgelast">${ICOON_DELEN} Delen</button>
+        </div>
+        ${afgelast.map((w) => `
+          <div class="afgelast-regel">
+            <span class="afgelast-wanneer">${esc(kortLabel(w.datum))} ${esc(w.tijd)}</span>
+            <s>${esc(w.thuis)} – ${esc(w.uit)}</s>
+          </div>`).join('')}`;
+      $('team-afgelast').hidden = false;
+      $('deel-afgelast').addEventListener('click', () => deelTekst(afgelastTekst(afgelast, teamUrl)));
+    }
+    $('team-naam').textContent = t.naam;
+    if (t.klasse) { $('team-klasse').textContent = t.klasse; $('team-klasse').hidden = false; }
+    toonMijn();
+    mijnKnop.hidden = false;
+    // Afgelastingen komen uit Sportlink; voor zaalvoetbal (SZVV) bestaan die meldingen niet
+    pushKnop.hidden = pushMogelijk() === 'nee' || t.zaalvoetbal !== undefined;
+    if (t.zaalvoetbal !== undefined) {
+      const terug = document.querySelector<HTMLAnchorElement>('.terug')!;
+      terug.href = pad('/zaalvoetbal/');
+      terug.lastChild!.textContent = ' Zaalvoetbal';
+      const uitleg = document.querySelector('[data-agenda] .agenda-tekst p:nth-of-type(2)');
+      if (uitleg) uitleg.textContent = 'Zet alle zaalwedstrijden van dit team in je telefoon, met de sporthal erbij. Nieuwe wedstrijden en tijden komen er vanzelf in.';
+    }
+
+    const nu = Date.now();
+    const komend = t.programma.filter((w) => w.datum.getTime() > nu).sort((a, b) => a.datum.getTime() - b.datum.getTime());
+    const volgende = komend.find((w) => w.eigen && !afgelastCodes.has(w.code));
+    if (volgende) {
+      const dag = dagLabel(volgende.datum);
+      const route = elders(volgende) ? routeUrl(volgende) : null;
+      const details = [
+        tweedeWedstrijd(volgende),
+        volgende.accommodatie ? [volgende.accommodatie, elders(volgende) ? volgende.plaats : ''].filter(Boolean).join(', ') : '',
+        volgende.veld ? `Veld ${volgende.veld.replace(/^veld\s*/i, '')}` : '',
+        volgende.kleedkamer ? `Kleedkamer ${volgende.kleedkamer}` : '',
+        volgende.verzameltijd ? `Verzamelen ${volgende.verzameltijd}` : '',
+      ].filter(Boolean);
+      $('volgende').innerHTML = `
+        <p class="label">Volgende wedstrijd</p>
+        <div class="duel">
+          <p class="duel-waar">${waar(volgende)} tegen${volgende.zaal ? ZAAL_LABEL : ''}${voorbehoud(volgende)}</p>
+          <p class="kop duel-team">${esc(tegenstander(volgende))}</p>
+          <div class="duel-tijd"><span class="kop">${esc(volgende.tijd)}</span><span>${esc(dag)}</span></div>
+        </div>
+        ${details.length ? `<p class="duel-info">${details.map(esc).join(' · ')}</p>` : ''}
+        <div class="duel-knoppen">
+          ${route ? `<a class="klein-knop" href="${esc(route)}" target="_blank" rel="noopener">${ICOON_ROUTE} Route</a>` : ''}
+          <button type="button" class="klein-knop" id="deel-volgende">${ICOON_DELEN} Delen</button>
+        </div>`;
+      $('volgende').hidden = false;
+      $('deel-volgende').addEventListener('click', wedstrijdDeler(volgende, t.naam, teamUrl));
+    }
+
+    // Programma en uitslagen: hele poule of alleen dit team. De keuze wordt onthouden.
+    const toonWedstrijden = (alleenTeam: boolean) => {
+      const prog = alleenTeam ? komend.filter((w) => w.eigen) : komend;
+      $('programma').innerHTML = prog.length
+        ? `<div class="lijst">${prog.map((w) => {
+            const isAfgelast = afgelastCodes.has(w.code);
+            const route = w.eigen && elders(w) && !isAfgelast ? routeUrl(w) : null;
+            return `
+            <div class="lijst-regel${w.eigen ? ' eigen' : ''}">
+              <span class="lijst-datum">${esc(kortLabel(w.datum))}</span>
+              <span class="lijst-tijd">${esc(w.tijd)}</span>
+              <span>${isAfgelast ? `<s>${esc(w.thuis)} – ${esc(w.uit)}</s> <strong class="afgelast-label">Afgelast</strong>` : `${esc(w.thuis)} – ${esc(w.uit)}`}${w.eigen && !isAfgelast ? `<span class="waar-label${waar(w) === 'Thuis' ? ' thuis' : ''}">${waar(w)}</span>` : ''}${w.zaal ? ZAAL_LABEL : ''}${isAfgelast ? '' : voorbehoud(w)}${tweedeWedstrijd(w) ? `<span class="regel-extra">${esc(tweedeWedstrijd(w))}</span>` : ''}</span>
+              ${route ? `<a class="ikoon-link" href="${esc(route)}" target="_blank" rel="noopener" aria-label="Route naar ${esc(w.accommodatie)}" title="Route">${ICOON_ROUTE}</a>` : '<span></span>'}
+            </div>`;
+          }).join('')}</div>`
+        : '<p class="melding">Er staan geen wedstrijden gepland.</p>';
+
+      const uitsl = alleenTeam ? t.uitslagen.filter((u) => u.eigen) : t.uitslagen;
+      const deelKnop = (u: (typeof uitsl)[number]) => (u.eigen
+        ? `<button type="button" class="ikoon-link" data-deel-uitslag="${t.uitslagen.indexOf(u)}" aria-label="Uitslag delen" title="Delen">${ICOON_DELEN}</button>`
+        : '<span></span>');
+      const veldRegel = (u: (typeof uitsl)[number]) => `
+            <div class="lijst-regel uitslag${u.eigen ? ' eigen' : ''}">
+              <span class="lijst-datum">${esc(kortLabel(u.datum))}</span>
+              <span>${esc(u.thuis)} – ${esc(u.uit)}</span>
+              <span class="score">${esc(u.uitslag)}</span>
+              ${deelKnop(u)}
+            </div>`;
+      // Zaal: per speeldag en sporthal een kaart, de wedstrijden op tijd en met thuis/uit zoals bij de SZVV
+      const zaalKaart = (ws: typeof uitsl) => `
+          <div class="lijst zaal-kaart">
+            <div class="dag-kop">${esc(kortLabel(ws[0].datum))}<span>${esc([ws[0].hal, ws[0].plaats].filter(Boolean).join(', '))}</span>${ZAAL_LABEL}</div>
+            ${[...ws].sort((a, b) => a.datum.getTime() - b.datum.getTime()).map((u) => `
+            <div class="lijst-regel uitslag zaal eigen">
+              <span class="lijst-tijd">${esc(u.tijd ?? '')}</span>
+              <span>${esc(u.thuis)} – ${esc(u.uit)}</span>
+              <span class="score">${esc(u.uitslag)}</span>
+              ${deelKnop(u)}
+            </div>`).join('')}
+          </div>`;
+      // Op volgorde (nieuwste eerst): veldregels in één lijst, zaalwedstrijden van dezelfde dag en hal samen
+      const blokken: string[] = [];
+      let veld: string[] = [];
+      for (let i = 0; i < uitsl.length; i++) {
+        const u = uitsl[i];
+        if (!u.zaal) { veld.push(veldRegel(u)); continue; }
+        if (veld.length) { blokken.push(`<div class="lijst">${veld.join('')}</div>`); veld = []; }
+        const sleutel = (x: typeof u) => `${kortLabel(x.datum)}|${x.hal ?? ''}`;
+        const groep = [u];
+        while (i + 1 < uitsl.length && uitsl[i + 1].zaal && sleutel(uitsl[i + 1]) === sleutel(u)) groep.push(uitsl[++i]);
+        blokken.push(zaalKaart(groep));
+      }
+      if (veld.length) blokken.push(`<div class="lijst">${veld.join('')}</div>`);
+      $('uitslagen').innerHTML = blokken.length ? blokken.join('') : '<p class="melding">Er zijn de afgelopen dagen geen uitslagen.</p>';
+
+      document.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((b) =>
+        b.setAttribute('aria-pressed', String((b.dataset.filter === 'team') === alleenTeam)));
+    };
+
+    $('uitslagen').addEventListener('click', (e) => {
+      const knop = (e.target as HTMLElement).closest<HTMLElement>('[data-deel-uitslag]');
+      if (knop) deelTekst(uitslagTekst(t.uitslagen[Number(knop.dataset.deelUitslag)], teamUrl));
+    });
+
+    let alleenTeam = false;
+    try { alleenTeam = localStorage.getItem('vzv-filter') === 'team'; } catch {}
+    if (!t.uitslagen.length) $('sectie-uitslagen').hidden = true;
+    // Het filter heeft alleen zin als er ook wedstrijden van andere teams zijn
+    if ([...komend, ...t.uitslagen].some((w) => !w.eigen)) {
+      $('filter-team').textContent = `Alleen ${t.naam}`;
+      $('filter').hidden = false;
+      $('filter').addEventListener('click', (e) => {
+        const knop = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-filter]');
+        if (!knop) return;
+        alleenTeam = knop.dataset.filter === 'team';
+        try { localStorage.setItem('vzv-filter', alleenTeam ? 'team' : 'poule'); } catch {}
+        toonWedstrijden(alleenTeam);
+      });
+    } else alleenTeam = false;
+    toonWedstrijden(alleenTeam);
+
+    const standTabel = (regels: typeof t.stand) => `
+        <div class="tabel-wrap"><table class="tabel">
+          <thead><tr><th>#</th><th>Team</th><th class="num" title="Gespeeld">G</th><th class="num" title="Gewonnen">W</th><th class="num" title="Gelijk">GL</th><th class="num" title="Verloren">V</th><th class="num" title="Doelsaldo">DV-DT</th><th class="num" title="Punten">P</th></tr></thead>
+          <tbody>${regels.map((s) => `
+            <tr class="${s.eigen ? 'eigen' : ''}">
+              <td>${s.positie}</td><td>${esc(s.team)}</td><td class="num">${s.gespeeld}</td><td class="num">${s.gewonnen}</td>
+              <td class="num">${s.gelijk}</td><td class="num">${s.verloren}</td><td class="num">${s.voor}-${s.tegen}</td><td class="num"><strong>${s.punten}</strong></td>
+            </tr>`).join('')}</tbody>
+        </table></div>`;
+    if (t.stand.length) $('stand').innerHTML = standTabel(t.stand);
+    else $('sectie-stand').hidden = true;
+    if (t.zaalStand.length) {
+      $('zaalstand').innerHTML = `<p class="regel-extra">SZVV jeugdwintercompetitie · poule ${esc(t.zaalPoule)}</p>${standTabel(t.zaalStand)}`;
+      $('sectie-zaalstand').hidden = false;
+    }
+
+    // Niet elk team heeft een teamfoto in Sportlink; zonder foto blijft de zijkolom weg.
+    const img = $('team-foto') as HTMLImageElement;
+    img.onload = () => { img.hidden = false; $('zij').hidden = false; };
+    img.alt = `Teamfoto ${t.naam}`;
+    if (t.foto) img.src = t.foto;
+
+    // Klik op de foto: groot bekijken
+    const venster = $('foto-venster') as HTMLDialogElement;
+    const groot = $('foto-groot') as HTMLImageElement;
+    $('foto-knop').addEventListener('click', () => {
+      groot.src = t.foto;
+      groot.alt = img.alt;
+      ($('foto-origineel') as HTMLAnchorElement).href = t.fotoOrigineel;
+      venster.showModal();
+    });
+    $('foto-sluit').addEventListener('click', () => venster.close());
+    venster.addEventListener('click', (e) => { if (e.target === venster) venster.close(); });
+  }).catch(geenTeam);
+</script>
+
+<style>
+  .team-held { background: var(--inkt); color: var(--wit); position: relative; overflow: hidden; }
+  .team-held-in { position: relative; padding-block: 48px; }
+  .terug { display: inline-flex; align-items: center; gap: 4px; padding: 6px 14px 6px 8px; border: 2px solid #ffffff40; border-radius: 999px; color: var(--wit); text-decoration: none; font-weight: 700; font-size: 15px; }
+  .terug:hover { background: var(--wit); border-color: var(--wit); color: var(--inkt); }
+  .team-naam { margin: 12px 0 8px; font-size: clamp(56px, 10vw, 88px); line-height: 0.95; }
+  .team-klasse { margin: 0; font-size: 18px; color: #d9d9d6; }
+
+  .team-rij { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; padding-top: 40px; }
+  .team-hoofd { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 40px; }
+  .team-zij { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+  .foto-knop { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 12px; overflow: hidden; }
+  .foto-knop img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 0.2s; }
+  .foto-knop:hover img { transform: scale(1.03); }
+  .foto-knop:focus-visible { outline: 3px solid var(--rood); outline-offset: 3px; }
+  .foto-vergroot { position: absolute; right: 10px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; background: rgba(17, 17, 17, 0.75); color: var(--wit); display: flex; align-items: center; justify-content: center; }
+
+  .foto-venster { border: 0; padding: 0; background: none; max-width: min(1200px, 94vw); max-height: 94vh; overflow: visible; }
+  .foto-venster::backdrop { background: rgba(0, 0, 0, 0.85); }
+  .foto-venster img { display: block; max-width: 100%; max-height: calc(94vh - 48px); border-radius: 8px; margin: 0 auto; }
+  .foto-venster a { display: block; text-align: center; margin-top: 12px; color: var(--wit); font-weight: 600; }
+  .foto-sluit { position: absolute; top: -18px; right: -18px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--wit); color: var(--inkt); cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4); }
+  @media (max-width: 600px) { .foto-sluit { top: -52px; right: 0; } }
+  .sectie-kop { margin-bottom: 16px; }
+
+  .team-afgelast { border: 2px solid var(--rood); border-radius: 12px; overflow: hidden; }
+  .team-afgelast[hidden] { display: none; }
+  .team-afgelast :global(.afgelast-kop) { background: var(--rood); color: var(--wit); padding: 10px 12px 10px 20px; display: flex; align-items: center; gap: 10px; }
+  .team-afgelast :global(h2) { margin: 0; font-size: 16px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .team-afgelast :global(.afgelast-deel) { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 14px; font-weight: 700; color: var(--wit); background: none; border: 2px solid rgba(255, 255, 255, 0.7); border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+  .team-afgelast :global(.afgelast-deel:hover) { background: var(--wit); color: var(--rood); }
+  .team-afgelast :global(.afgelast-regel) { display: grid; grid-template-columns: minmax(0, 130px) minmax(0, 1fr); gap: 12px; padding: 12px 20px; border-top: 1px solid #f6c9ce; background: #fff6f7; }
+  .team-afgelast :global(.afgelast-wanneer) { font-weight: 700; color: var(--rood-donker); }
+  .team-afgelast :global(s) { text-decoration-color: var(--rood); }
+  :global(.afgelast-label) { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--rood-tekst); }
+  :global(.waar-label) { display: inline-block; margin-left: 8px; padding: 2px 6px; border-radius: 4px; border: 1px solid var(--lijn); background: var(--wit); color: var(--grijs-tekst); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; vertical-align: 2px; line-height: 1.4; }
+  :global(.waar-label.thuis) { border-color: var(--rood); color: var(--rood-donker); }
+  :global(.regel-extra) { display: block; margin-top: 2px; font-size: 13px; font-weight: 600; color: var(--rood-tekst); }  .agenda-ruimte { margin-top: 16px; }
+  section[hidden], aside[hidden] { display: none; }
+
+
+  .volgende-kaart { border: 2px solid var(--inkt); border-radius: 12px; padding: 28px; display: flex; flex-direction: column; gap: 20px; }
+  .volgende-kaart[hidden] { display: none; }
+  .volgende-kaart :global(.duel) { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+  .volgende-kaart :global(.duel-waar) { margin: 0; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: 14px; color: var(--grijs-tekst); }
+  .volgende-kaart :global(.duel-team) { margin: 0 0 10px; font-style: normal; font-size: clamp(26px, 6vw, 40px); overflow-wrap: anywhere; }
+  .volgende-kaart :global(.duel-tijd) { display: flex; flex-direction: column; align-items: center; font-size: 14px; color: var(--grijs-tekst); }
+  .volgende-kaart :global(.duel-tijd .kop) { font-style: normal; font-size: 40px; color: var(--rood-tekst); }
+  .volgende-kaart :global(.duel-info) { margin: 0; padding-top: 16px; border-top: 1px solid var(--lijn-zacht); font-size: 15px; color: var(--grijs-tekst); }
+
+  .team-hoofd :global(.lijst) { border: 1px solid var(--lijn); border-radius: var(--radius); overflow: hidden; }
+  .team-hoofd :global(.lijst-regel) { display: grid; grid-template-columns: 110px 52px minmax(0, 1fr) 36px; gap: 12px; align-items: center; padding: 14px 20px; border-top: 1px solid var(--lijn-zacht); }
+  .team-hoofd :global(.lijst-regel:first-child) { border-top: 0; }
+  .team-hoofd :global(.lijst-regel.uitslag) { grid-template-columns: 110px minmax(0, 1fr) auto 36px; }
+  .team-hoofd :global(.ikoon-link) { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 0; background: var(--wit); color: var(--rood-tekst); cursor: pointer; }
+  .team-hoofd :global(.ikoon-link:hover) { background: var(--rood); color: var(--wit); }
+
+  .mijn-knop { margin-top: 20px; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 2px solid #ffffff66; background: none; color: var(--wit); font: inherit; font-weight: 700; cursor: pointer; }
+  .mijn-knop svg { fill: none; }
+  .mijn-knop:hover { border-color: var(--wit); }
+  .mijn-knop[aria-pressed="true"] { background: var(--rood); border-color: var(--rood); }
+  .mijn-knop[aria-pressed="true"] svg { fill: currentColor; }
+  .mijn-knop[hidden] { display: none; }
+  .team-knoppen { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+  .team-knoppen .mijn-knop { margin-top: 0; }
+  .mijn-knop:disabled { opacity: 0.6; cursor: wait; }
+  .push-uitleg { margin: 12px 0 0; max-width: 560px; font-size: 15px; color: #d9d9d6; }
+  .push-uitleg[hidden] { display: none; }
+
+  .volgende-kaart :global(.duel-knoppen) { display: flex; flex-wrap: wrap; gap: 10px; }
+  .volgende-kaart :global(.klein-knop) { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 6px; border: 2px solid var(--inkt); background: var(--wit); color: var(--inkt); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+  .volgende-kaart :global(.klein-knop:hover) { background: var(--inkt); color: var(--wit); }
+  .volgende-kaart :global(.klein-knop:first-child) { background: var(--rood); border-color: var(--rood); color: var(--wit); }
+  .volgende-kaart :global(.klein-knop:first-child:hover) { background: var(--rood-donker); border-color: var(--rood-donker); }
+  .team-hoofd :global(.lijst-regel.eigen) { background: var(--rood-licht); font-weight: 700; }
+
+  .filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: -16px; }
+  .filter[hidden] { display: none; }
+  .filter-label { font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--grijs-tekst); margin-right: 4px; }
+  .filter button { font: inherit; font-size: 15px; font-weight: 700; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 2px solid var(--lijn); background: var(--wit); color: var(--inkt); cursor: pointer; }
+  .filter button:hover { border-color: var(--inkt); }
+  .filter button[aria-pressed="true"] { background: var(--inkt); border-color: var(--inkt); color: var(--wit); }
+  .filter button:focus-visible { outline: 3px solid var(--rood); outline-offset: 2px; }
+  .team-hoofd :global(.lijst-datum) { font-size: 14px; color: var(--grijs-tekst); }
+  .team-hoofd :global(.lijst-tijd) { font-weight: 700; color: var(--rood-tekst); font-variant-numeric: tabular-nums; }
+  .team-hoofd :global(.score) { font-family: var(--display); font-weight: 800; font-size: 22px; background: var(--inkt); color: var(--wit); padding: 2px 10px; border-radius: 4px; white-space: nowrap; }
+  .team-hoofd :global(.melding) { color: var(--grijs-tekst); margin: 0; }
+  /* Uitslagen zaal: een kaart per speeldag en sporthal */
+  .team-hoofd :global(.lijst + .lijst) { margin-top: 12px; }
+  .team-hoofd :global(.zaal-kaart .dag-kop) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 12px 20px; background: var(--inkt); color: var(--wit); font-size: 14px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+  .team-hoofd :global(.zaal-kaart .dag-kop span:not(.zaal-label)) { font-weight: 400; letter-spacing: 0; text-transform: none; color: #d9d9d6; }
+  .team-hoofd :global(.zaal-kaart .dag-kop .zaal-label) { margin-left: auto; background: var(--wit); color: var(--inkt); }
+  .team-hoofd :global(.zaal-kaart .dag-kop + .lijst-regel) { border-top: 0; }
+  .team-hoofd :global(.lijst-regel.uitslag.zaal) { grid-template-columns: 52px minmax(0, 1fr) auto 36px; }
+
+  @media (max-width: 600px) {
+    .team-hoofd :global(.lijst-regel) { grid-template-columns: 52px minmax(0, 1fr) 36px; padding: 12px 16px; }
+    .team-hoofd :global(.lijst-regel .lijst-datum) { grid-column: 1 / -1; margin-bottom: -6px; }
+    .team-hoofd :global(.lijst-regel.uitslag) { grid-template-columns: minmax(0, 1fr) auto 36px; }
+    .team-hoofd :global(.lijst-regel.uitslag.zaal) { grid-template-columns: 44px minmax(0, 1fr) auto 36px; }
+    .team-hoofd :global(.zaal-kaart .dag-kop) { padding: 12px 16px; }
+    .volgende-kaart { padding: 20px; }
+    /* Afgelast: datum boven de teams, zodat de namen de hele breedte hebben */
+    .team-afgelast :global(.afgelast-regel) { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  }
+</style>

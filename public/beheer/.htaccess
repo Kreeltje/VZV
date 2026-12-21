@@ -1,0 +1,7 @@
+# Beheer: niet in zoekmachines, niet in een frame, geen gokwerk met bestandstypen
+<IfModule mod_headers.c>
+    Header set X-Robots-Tag "noindex, nofollow"
+    Header set X-Frame-Options "DENY"
+    Header set X-Content-Type-Options "nosniff"
+    Header set Referrer-Policy "same-origin"
+</IfModule>

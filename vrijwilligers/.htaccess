@@ -1,0 +1,6 @@
+# De planningsapp is alleen bereikbaar via planning.vzvvoetbal.nl (die wijst naar de map public).
+# Via www.vzvvoetbal.nl/vrijwilligers/ is niets te zien of op te vragen.
+<If "%{HTTP_HOST} !~ /^planning\.vzvvoetbal\.nl$/i">
+    Require all denied
+</If>
+Options -Indexes

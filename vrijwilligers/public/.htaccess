@@ -1,0 +1,2 @@
+# Geen lijst met bestanden tonen als iemand een map opvraagt (zoals /api/ of /assets/)
+Options -Indexes

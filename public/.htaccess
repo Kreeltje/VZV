@@ -1,0 +1,30 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Forceer HTTPS
+    RewriteCond %{HTTPS} off
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+    # Forceer www alleen voor vzvvoetbal.nl
+    RewriteCond %{HTTP_HOST} ^vzvvoetbal\.nl$ [NC]
+    RewriteRule ^ https://www.vzvvoetbal.nl%{REQUEST_URI} [R=301,L]
+
+    # Oude Textpattern-adressen doorsturen naar de nieuwe pagina's
+    RewriteRule ^gedragsregels/\d+/(.+?)/?$ /gedragsregels/?pagina=$1 [R=301,L]
+    RewriteRule ^lid$ /lid/ [R=301,L]
+    RewriteRule ^contact$ /contact/ [R=301,L]
+    RewriteRule ^teams$ /teams/ [R=301,L,QSA]
+    RewriteRule ^afgelastingen/?$ /#afgelastingen [R=301,L,NE]
+
+    # Korte routelink uit de WhatsApp-tekst: /route/<wedstrijdcode>
+    RewriteRule ^route/(\d+)/?$ /voetbal.nl/route.php?wedstrijd=$1 [L]
+</IfModule>
+
+AddType application/manifest+json .webmanifest
+
+# Gegevens uit de Sportlink-cache en de app-bestanden niet in de browser vasthouden
+<IfModule mod_headers.c>
+    <FilesMatch "(\.json|\.webmanifest|^sw\.js)$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+</IfModule>

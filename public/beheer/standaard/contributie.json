@@ -1,0 +1,14 @@
+{
+  "seizoen": "2026/2027",
+  "rijen": [
+    { "geboortejaar": "2021 en later (kabouters)", "bedrag": "€ 30,-" },
+    { "geboortejaar": "2018 – 2020", "bedrag": "€ 65,-" },
+    { "geboortejaar": "2016 – 2017", "bedrag": "€ 80,-" },
+    { "geboortejaar": "2014 – 2015", "bedrag": "€ 90,-" },
+    { "geboortejaar": "2012 – 2013", "bedrag": "€ 115,-" },
+    { "geboortejaar": "2010 – 2011", "bedrag": "€ 130,-" },
+    { "geboortejaar": "2008 – 2009", "bedrag": "€ 170,-" },
+    { "geboortejaar": "2007 en eerder", "bedrag": "€ 210,-" },
+    { "geboortejaar": "Invaller", "bedrag": "€ 95,-" }
+  ]
+}

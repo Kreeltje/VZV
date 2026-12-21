@@ -1,0 +1,7 @@
+# Geen mappenlijsten tonen
+Options -Indexes
+
+# Documentatie, databasescripts, configuratie en logbestanden niet via de browser
+<FilesMatch "(\.(md|sql|log|example\.php)|^error_log|^config\.php|^\.user\.ini)$">
+    Require all denied
+</FilesMatch>

@@ -1,0 +1,20 @@
+[ {
+  "wedstrijdcode" : 19855182,
+  "wedstrijddatum" : "2025-10-11T09:00:00+0200",
+  "wedstrijdnummer" : 58524,
+  "accommodatie" : "Sportpark Belboei",
+  "datumopgemaakt" : "11 okt.",
+  "aanvangstijd" : "09:00",
+  "wedstrijd" : "Wieringermeer JO14-1 - VZV JO14-1",
+  "datum" : "2025-10-11 00:00:00.00",
+  "thuisteamid" : "344345",
+  "thuisteam" : "Wieringermeer JO14-1",
+  "uitteamid" : "351962",
+  "uitteam" : "VZV JO14-1",
+  "thuisteamclubrelatiecode" : "BBFX22P",
+  "uitteamclubrelatiecode" : "BBFX13N",
+  "uitslag" : "7 - 1",
+  "eigenteam" : "true",
+  "status" : "Uitgespeeld",
+  "meer" : "wedstrijd-informatie?wedstrijdcode=19855182&eigenwedstrijden=nee&poulecode=800472"
+} ]

@@ -1,0 +1,5 @@
+# Alleen aanmelden.php is van buitenaf bereikbaar; de sleutels en de lijst met aanmeldingen niet
+Require all denied
+<Files "aanmelden.php">
+    Require all granted
+</Files>

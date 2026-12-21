@@ -1,0 +1,157 @@
+---
+// Knoppen om het wedstrijdprogramma als agenda-abonnement toe te voegen.
+// Met teamUitAdres geldt het voor het team uit het adres (?team=…), anders voor alle teams.
+interface Props { teamUitAdres?: boolean; titel: string; tekst: string; }
+const { teamUitAdres = false, titel, tekst } = Astro.props;
+---
+<div class="agenda" data-agenda data-team-uit-adres={teamUitAdres ? '' : undefined}>
+  <div class="agenda-icoon" aria-hidden="true">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4"></path></svg>
+  </div>
+  <div class="agenda-tekst">
+    <p class="agenda-titel">{titel}</p>
+    <p>{tekst} Nieuwe wedstrijden, tijden en afgelastingen komen er vanzelf in.</p>
+    <!-- Per apparaat de juiste knop (zie script); zonder script beide keuzes -->
+    <div class="agenda-knoppen">
+      <a class="knop knop-rood" data-webcal>iPhone / Outlook</a>
+      <a class="knop knop-lijn" data-google target="_blank" rel="noopener">Google Agenda</a>
+    </div>
+    <p class="agenda-ander">
+      <span data-ander-google hidden>Gebruik je Google Agenda? <a data-google-link target="_blank" rel="noopener">Voeg hem daar toe</a> · </span>
+      Andere agenda-app? <button type="button" class="link-knop" data-kopieer>Kopieer de link</button>
+    </p>
+    <p class="agenda-hulp" data-melding role="status"></p>
+    <details class="agenda-android" hidden>
+      <summary>Zie je hem niet in Google Agenda?</summary>
+      <ol>
+        <li>Kijk rechtsboven in Google Agenda (of in Chrome op calendar.google.com) of je met het goede Google-account bent ingelogd.</li>
+        <li>Open op je telefoon de Google Agenda-app → ☰ → <strong>Instellingen</strong>, tik op de agenda van het team en zet <strong>Synchroniseren</strong> aan.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<script>
+  import { pad } from '../scripts/pad';
+
+  // Welk apparaat: Android gaat naar Google, iPhone/iPad naar de eigen agenda (webcal), een computer krijgt de keus
+  const ua = navigator.userAgent;
+  const isAndroid = /Android/i.test(ua);
+  const isIos = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+
+  // Logo's uit Bootstrap Icons (MIT), als losse SVG zodat er geen lettertype geladen hoeft te worden
+  const svg = (pad: string) => `<svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="${pad}"/></svg>`;
+  const LOGO = {
+    android: svg('m10.213 1.471.691-1.26q.069-.124-.048-.192-.128-.057-.195.058l-.7 1.27A4.8 4.8 0 0 0 8.005.941q-1.032 0-1.956.404l-.7-1.27Q5.281-.037 5.154.02q-.117.069-.049.193l.691 1.259a4.25 4.25 0 0 0-1.673 1.476A3.7 3.7 0 0 0 3.5 5.02h9q0-1.125-.623-2.072a4.27 4.27 0 0 0-1.664-1.476ZM6.22 3.303a.37.37 0 0 1-.267.11.35.35 0 0 1-.263-.11.37.37 0 0 1-.107-.264.37.37 0 0 1 .107-.265.35.35 0 0 1 .263-.11q.155 0 .267.11a.36.36 0 0 1 .112.265.36.36 0 0 1-.112.264m4.101 0a.35.35 0 0 1-.262.11.37.37 0 0 1-.268-.11.36.36 0 0 1-.112-.264q0-.154.112-.265a.37.37 0 0 1 .268-.11q.155 0 .262.11a.37.37 0 0 1 .107.265q0 .153-.107.264M3.5 11.77q0 .441.311.75.311.306.76.307h.758l.01 2.182q0 .414.292.703a.96.96 0 0 0 .7.288.97.97 0 0 0 .71-.288.95.95 0 0 0 .292-.703v-2.182h1.343v2.182q0 .414.292.703a.97.97 0 0 0 .71.288.97.97 0 0 0 .71-.288.95.95 0 0 0 .292-.703v-2.182h.76q.436 0 .749-.308.31-.307.311-.75V5.365h-9zm10.495-6.587a.98.98 0 0 0-.702.278.9.9 0 0 0-.293.685v4.063q0 .406.293.69a.97.97 0 0 0 .702.284q.42 0 .712-.284a.92.92 0 0 0 .293-.69V6.146a.9.9 0 0 0-.293-.685 1 1 0 0 0-.712-.278m-12.702.283a1 1 0 0 1 .712-.283q.41 0 .702.283a.9.9 0 0 1 .293.68v4.063a.93.93 0 0 1-.288.69.97.97 0 0 1-.707.284 1 1 0 0 1-.712-.284.92.92 0 0 1-.293-.69V6.146q0-.396.293-.68'),
+    apple: svg('M11.182.008C11.148-.03 9.923.023 8.857 1.18c-1.066 1.156-.902 2.482-.878 2.516s1.52.087 2.475-1.258.762-2.391.728-2.43m3.314 11.733c-.048-.096-2.325-1.234-2.113-3.422s1.675-2.789 1.698-2.854-.597-.79-1.254-1.157a3.7 3.7 0 0 0-1.563-.434c-.108-.003-.483-.095-1.254.116-.508.139-1.653.589-1.968.607-.316.018-1.256-.522-2.267-.665-.647-.125-1.333.131-1.824.328-.49.196-1.422.754-2.074 2.237-.652 1.482-.311 3.83-.067 4.56s.625 1.924 1.273 2.796c.576.984 1.34 1.667 1.659 1.899s1.219.386 1.843.067c.502-.308 1.408-.485 1.766-.472.357.013 1.061.154 1.782.539.571.197 1.111.115 1.652-.105.541-.221 1.324-1.059 2.238-2.758q.52-1.185.473-1.282'),
+    windows: svg('M6.555 1.375 0 2.237v5.45h6.555zM0 13.795l6.555.933V8.313H0zm7.278-5.4.026 6.378L16 16V8.395zM16 0 7.33 1.244v6.414H16z'),
+    google: svg('M15.545 6.558a9.4 9.4 0 0 1 .139 1.626c0 2.434-.87 4.492-2.384 5.885h.002C11.978 15.292 10.158 16 8 16A8 8 0 1 1 8 0a7.7 7.7 0 0 1 5.352 2.082l-2.284 2.284A4.35 4.35 0 0 0 8 3.166c-2.087 0-3.86 1.408-4.492 3.304a4.8 4.8 0 0 0 0 3.063h.003c.635 1.893 2.405 3.301 4.492 3.301 1.078 0 2.004-.276 2.722-.764h-.003a3.7 3.7 0 0 0 1.599-2.431H8v-3.08z'),
+  };
+
+  for (const blok of document.querySelectorAll<HTMLElement>('[data-agenda]')) {
+    const team = blok.hasAttribute('data-team-uit-adres') ? new URLSearchParams(location.search).get('team') : null;
+    const adres = `${location.host}${pad('/voetbal.nl/agenda.php')}${team ? `?team=${encodeURIComponent(team)}` : ''}`;
+    const webcal = `webcal://${adres}`;
+
+    const webcalKnop = blok.querySelector<HTMLAnchorElement>('[data-webcal]')!;
+    const googleKnop = blok.querySelector<HTMLAnchorElement>('[data-google]')!;
+    const googleLink = blok.querySelector<HTMLAnchorElement>('[data-google-link]')!;
+    const anderGoogle = blok.querySelector<HTMLElement>('[data-ander-google]')!;
+    const melding = blok.querySelector<HTMLElement>('[data-melding]')!;
+    const uitleg = blok.querySelector<HTMLDetailsElement>('.agenda-android')!;
+
+    // Google: zonder eigen clubagenda via het webadres (werkt alleen op een computer)
+    let eigenGoogle = false;
+    const zetGoogle = (url: string) => { googleKnop.href = url; googleLink.href = url; };
+    webcalKnop.href = webcal;
+    zetGoogle(`https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`);
+
+    if (isAndroid) {
+      // Eén knop: de Google-agenda
+      googleKnop.innerHTML = `${LOGO.android}<span>Zet in je agenda</span>`;
+      googleKnop.classList.replace('knop-lijn', 'knop-rood');
+      webcalKnop.hidden = true;
+    } else if (isIos) {
+      // Eén knop: de agenda van de iPhone; Google als klein linkje eronder
+      webcalKnop.innerHTML = `${LOGO.apple}<span>Zet in je agenda</span>`;
+      googleKnop.hidden = true;
+      anderGoogle.hidden = false;
+    } else {
+      // Computer: de eigen agenda-app van het systeem naast Google
+      googleKnop.innerHTML = `${LOGO.google}<span>Google Agenda</span>`;
+      if (/Windows/i.test(ua)) webcalKnop.innerHTML = `${LOGO.windows}<span>Outlook</span>`;
+      else if (/Macintosh/i.test(ua)) webcalKnop.innerHTML = `${LOGO.apple}<span>Apple Agenda</span>`;
+      else {
+        // Linux, Chromebook: meestal geen agenda-app voor abonnementen; Google is de hoofdknop
+        webcalKnop.hidden = true;
+        googleKnop.classList.replace('knop-lijn', 'knop-rood');
+      }
+    }
+
+    // Eigen Google-agenda van de club voor dit team (voetbal.nl/google-agenda.php): die is ook op Android
+    // met één tik toe te voegen en staat meteen vol
+    if (team) {
+      fetch(pad('/voetbal.nl/cache/google-agendas.json'), { cache: 'no-cache' })
+        .then((r) => (r.ok ? r.json() : {}))
+        .then((agendas: Record<string, string>) => {
+          if (!agendas[team]) return;
+          eigenGoogle = true;
+          zetGoogle(`https://calendar.google.com/calendar/render?cid=${encodeURIComponent(agendas[team])}`);
+        })
+        .catch(() => {});
+    }
+
+    const naarGoogle = () => {
+      uitleg.hidden = false;
+      melding.textContent = eigenGoogle
+        ? 'Kies "Toevoegen". De wedstrijden staan er meteen in en verschijnen vanzelf in de Agenda-app op je telefoon.'
+        : isAndroid
+          ? 'Lukt het niet op je telefoon? Voeg de agenda dan toe op een computer, via calendar.google.com.'
+          : 'Na "Toevoegen" kan het een paar uur duren voordat de wedstrijden in Google Agenda verschijnen.';
+    };
+    googleKnop.addEventListener('click', naarGoogle);
+    googleLink.addEventListener('click', naarGoogle);
+    webcalKnop.addEventListener('click', () => {
+      melding.textContent = 'Kies "Abonneer" (of "Toevoegen"). Nieuwe en gewijzigde wedstrijden komen er daarna vanzelf in.';
+    });
+    blok.querySelector('[data-kopieer]')!.addEventListener('click', async () => {
+      const link = `https://${adres}`;
+      try {
+        await navigator.clipboard.writeText(link);
+        melding.textContent = 'Link gekopieerd. Voeg hem in je agenda-app toe als "agenda via URL" of "abonnement".';
+      } catch {
+        melding.textContent = link;
+      }
+    });
+  }
+</script>
+
+<style>
+  .agenda { display: flex; gap: 16px; align-items: flex-start; background: var(--vlak); border-radius: var(--radius); padding: 20px 24px; }
+  .agenda-icoon { flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--rood); color: var(--wit); display: flex; align-items: center; justify-content: center; }
+  .agenda-tekst { min-width: 0; }
+  .agenda-tekst p { margin: 0 0 12px; color: var(--grijs-tekst); }
+  .agenda-tekst .agenda-titel { margin: 4px 0 4px; font-size: 20px; font-weight: 700; color: var(--inkt); }
+  .agenda-knoppen { display: flex; flex-wrap: wrap; gap: 10px; }
+  .agenda-knoppen .knop { min-height: 44px; padding: 0 18px; font-size: 15px; }
+  .knop-lijn { border-color: var(--inkt); color: var(--inkt); background: var(--wit); }
+  .knop-lijn:hover { background: var(--inkt); color: var(--wit); }
+  .agenda-knoppen .knop[hidden] { display: none; }
+  .agenda-knoppen .knop { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .agenda-knoppen .knop :global(svg) { flex: none; margin-top: -2px; }
+  .agenda-tekst .agenda-ander { margin: 12px 0 0; font-size: 14px; }
+  .agenda-ander a, .link-knop { color: var(--rood-tekst); font-weight: 700; text-decoration: underline; }
+  .link-knop { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+  .agenda-tekst .agenda-hulp { margin: 10px 0 0; font-size: 15px; overflow-wrap: anywhere; }
+  .agenda-hulp:empty { display: none; }
+  .agenda-android { margin-top: 14px; font-size: 15px; color: var(--grijs-tekst); }
+  .agenda-android summary { cursor: pointer; font-weight: 700; color: var(--rood-tekst); }
+  .agenda-android p, .agenda-android ol { margin: 10px 0 0; }
+  .agenda-android ol { padding-left: 20px; }
+  .agenda-android li { margin-bottom: 6px; }
+  @media (max-width: 600px) {
+    .agenda { padding: 18px 16px; }
+    .agenda-icoon { display: none; }
+    .agenda-knoppen .knop { flex: 1 1 100%; }
+  }
+</style>

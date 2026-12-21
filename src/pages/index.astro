@@ -1,0 +1,414 @@
+---
+import Basis from '../layouts/Basis.astro';
+import site from '../data/site.json';
+import { pad } from '../scripts/pad';
+
+const acties = [
+  { titel: 'Lid worden', tekst: 'Meld je online aan', href: pad('/lid/'), icoon: 'lid' },
+  { titel: 'Contact', tekst: 'Wie doet wat?', href: pad('/contact/'), icoon: 'contact' },
+  { titel: 'Route', tekst: `Naar ${site.sportpark}`, href: site.routeUrl, icoon: 'route' },
+  { titel: 'WhatsApp', tekst: 'Mis geen clubnieuws', href: site.whatsappUrl, icoon: 'app' },
+];
+---
+<Basis>
+  <aside class="mededeling" id="mededeling" aria-label="Mededeling" hidden>
+    <div class="container mededeling-in">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+      <div class="mededeling-tekst" data-tekst></div>
+    </div>
+  </aside>
+
+  <section class="held">
+    <div class="strepen" aria-hidden="true" style="top: 48px; width: 520px;"><span></span><span></span><span></span><span></span></div>
+    <div class="container held-rij">
+      <div class="held-tekst">
+        <p class="label" style="color: var(--rood);">{site.sportpark}</p>
+        <h1 class="kop kop-xl">Samen VZV,<br><span class="held-visie">samen trots</span></h1>
+        <p class="held-intro">Van kabouters tot walking football: bij VZV speelt iedereen mee. Kom een keer meetrainen of bekijk het programma van dit weekend.</p>
+        <div class="held-knoppen">
+          <a class="knop knop-rood" href={pad('/lid/')}>Word lid</a>
+          <a class="knop knop-rand" href="#programma">Programma</a>
+        </div>
+      </div>
+      <!-- Alleen als de bezoeker een of meer favoriete teams heeft gekozen -->
+      <div class="volgende mijn" id="mijn-team" hidden>
+        <p class="label" id="mijn-label">Mijn team</p>
+        <div data-inhoud></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="acties">
+    <div class="container acties-rij">
+      {acties.map((a) => (
+        <a class="actie" href={a.href} target={a.href.startsWith('http') ? '_blank' : undefined} rel={a.href.startsWith('http') ? 'noopener' : undefined}>
+          <span class="actie-icoon" aria-hidden="true">
+            {a.icoon === 'lid' && <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M19 8v6M22 11h-6"></path></svg>}
+            {a.icoon === 'contact' && <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M22 7l-10 6L2 7"></path></svg>}
+            {a.icoon === 'route' && <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>}
+            {a.icoon === 'app' && <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2-5.4A8.4 8.4 0 1 1 21 11.5z"></path></svg>}
+          </span>
+          <span class="actie-tekst">
+            <strong>{a.titel}</strong>
+            <span>{a.tekst}</span>
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="container afgelast" id="afgelastingen" aria-labelledby="afgelast-kop" hidden>
+    <div class="afgelast-kader">
+      <div class="afgelast-kop">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"></path><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>
+        <h2 id="afgelast-kop">Afgelastingen</h2>
+        <button type="button" class="afgelast-alles" id="afgelast-alles" hidden>Alles delen</button>
+      </div>
+      <div data-lijst></div>
+    </div>
+  </section>
+
+  <section class="container blok" id="programma">
+    <div class="blok-kop-rij">
+      <h2 class="kop kop-l blok-kop">Programma</h2>
+      <button type="button" class="deel-knop" id="deel-programma" title="Programma delen" hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path></svg>
+        Delen
+      </button>
+    </div>
+    <p class="deel-status" id="deel-status" role="status"></p>
+    <div class="dagen" data-lijst>
+      {[1, 2].map(() => (
+        <div class="dag">
+          <div class="dag-kop"><span class="skelet" style="width: 160px; background: #333;"></span></div>
+          {[1, 2, 3, 4].map(() => <div class="regel"><span class="skelet"></span><span class="skelet"></span><span></span></div>)}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="container blok" id="teams">
+    <h2 class="kop kop-l blok-kop">Onze teams</h2>
+    <p class="teams-tip" id="teams-tip" hidden>Tip: open je team en tik op <strong>☆ Maak dit mijn team</strong>. Dan staat jouw team voortaan bovenaan deze pagina.</p>
+    <div data-lijst>
+      <div class="teams">{Array.from({ length: 8 }, () => <span class="team team-leeg"><span class="skelet" style="width: 60%;"></span></span>)}</div>
+    </div>
+  </section>
+</Basis>
+
+<script>
+  import { programma, afgelastingen, teams, team, perDag, esc, dagLabel, kortLabel, CATEGORIEEN, waar, tegenstander, elders, tweedeWedstrijd, alleTijden, ZAAL_LABEL, type Wedstrijd } from '../scripts/sportlink';
+  import { inhoud, type Mededeling } from '../scripts/inhoud';
+  import { pad } from '../scripts/pad';
+  import { routeUrl, wedstrijdDeler, uitslagTekst, afgelastTekst, deelTekst, deelAfbeelding, programmaAfbeelding } from '../scripts/delen';
+  import { mijnTeams, verwijderMijnTeam } from '../scripts/mijnteam';
+
+  const ICOON_PIJL = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>';
+  const ICOON_ROUTE_GROOT = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>';
+  const ICOON_ROUTE = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>';
+
+  // Komt de bezoeker binnen via /#teams of /#programma, dan springt de browser daar direct heen.
+  // Daarna laden de gegevens en schuift alles op; zet de pagina dan opnieuw op de juiste plek,
+  // tenzij de bezoeker zelf al is gaan scrollen.
+  let zelfGescrold = false;
+  for (const soort of ['wheel', 'touchmove', 'keydown']) {
+    addEventListener(soort, () => { zelfGescrold = true; }, { once: true, passive: true });
+  }
+  const naarAnker = () => {
+    if (zelfGescrold || !location.hash) return;
+    document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ behavior: 'instant' });
+  };
+
+  const mededeling = inhoud<Mededeling>('mededeling').then((m) => {
+    if (!m.actief || !m.html) return;
+    // Na het ingestelde moment niet meer tonen ("2026-11-01T18:00" is lokale tijd; alleen een datum = t/m die dag)
+    if (m.tot && new Date(m.tot.length === 10 ? `${m.tot}T23:59:59` : m.tot) < new Date()) return;
+    const blok = document.getElementById('mededeling')!;
+    blok.querySelector('[data-tekst]')!.innerHTML = m.html;
+    blok.hidden = false;
+  }).catch(() => {});
+
+  // Zaal: de sporthal en de tijd van de 2e wedstrijd onder de teams
+  const extraRegel = (w: Wedstrijd) => [w.zaal ? w.accommodatie : '', tweedeWedstrijd(w)].filter(Boolean).join(' · ');
+
+  const lijst = (id: string) => document.querySelector<HTMLElement>(`#${id} [data-lijst]`)!;
+  const fout = (id: string, tekst: string) => { lijst(id).innerHTML = `<p class="melding">${tekst}</p>`; };
+
+  const programmaKlaar = programma().then((wedstrijden) => {
+    if (!wedstrijden.length) return fout('programma', 'Er staan op dit moment geen wedstrijden gepland.');
+    lijst('programma').innerHTML = perDag(wedstrijden).map(({ dag, wedstrijden }) => `
+      <div class="dag">
+        <div class="dag-kop">${esc(dag)}</div>
+        ${wedstrijden.map((w) => {
+          // Bij uit- en zaalwedstrijden is het label een link naar de route
+          const route = elders(w) ? routeUrl(w) : null;
+          const badge = !elders(w)
+            ? '<span class="badge badge-thuis">Thuis</span>'
+            : route
+              ? `<a class="badge badge-route" href="${esc(route)}" target="_blank" rel="noopener" title="Route naar ${esc(w.accommodatie)}">${ICOON_ROUTE} ${waar(w)}</a>`
+              : `<span class="badge">${waar(w)}</span>`;
+          return `
+          <div class="regel">
+            <span class="tijd">${esc(w.tijd)}</span>
+            <span>${esc(w.thuis)} <span class="streep">–</span> ${esc(w.uit)}${w.zaal ? ZAAL_LABEL : ''}${extraRegel(w) ? `<span class="regel-extra">${esc(extraRegel(w))}</span>` : ''}</span>
+            ${badge}
+          </div>`;
+        }).join('')}
+      </div>`).join('');
+
+    // Het programma als afbeelding om te delen. Alvast maken, zodat delen na de klik direct kan
+    // (telefoons staan delen alleen toe vlak na een tik).
+    let afbeelding: Promise<Blob> | null = null;
+    const maakAfbeelding = () => (afbeelding ??= programmaAfbeelding(wedstrijden));
+    const knop = document.getElementById('deel-programma') as HTMLButtonElement;
+    const status = document.getElementById('deel-status')!;
+    knop.hidden = false;
+    setTimeout(() => maakAfbeelding().catch(() => {}), 1500);
+    knop.addEventListener('click', async () => {
+      knop.disabled = true;
+      status.textContent = '';
+      try {
+        const hoe = await deelAfbeelding(await maakAfbeelding(), 'vzv-programma.png');
+        if (hoe === 'gedownload') status.textContent = 'Afbeelding gedownload. Stuur hem door via WhatsApp.';
+      } catch {
+        status.textContent = 'Het maken van de afbeelding is mislukt.';
+      } finally { knop.disabled = false; }
+    });
+  }).catch(() => fout('programma', 'Het programma kon niet worden geladen. Probeer het later opnieuw.'));
+
+  // Mijn team(s): per favoriet team de volgende wedstrijd en de laatste uitslag bovenaan.
+  // Bij meerdere teams op volgorde van de eerstvolgende wedstrijd: zo zie je het hele weekend van het gezin.
+  const mijn = mijnTeams();
+  const mijnKlaar = !mijn.length ? Promise.resolve() : Promise.all(mijn.map((slug) => team(slug).catch((fout) => {
+    // Team bestaat niet meer (nieuw seizoen): favoriet vergeten
+    if (String(fout).includes('Onbekend team')) verwijderMijnTeam(slug);
+    return null;
+  }))).then((lijstTeams) => {
+    const nu = Date.now();
+    const gegevens = lijstTeams.filter((t) => t !== null).map((t) => {
+      const w = t.programma.filter((x) => x.eigen && x.datum.getTime() > nu).sort((a, b) => a.datum.getTime() - b.datum.getTime())[0];
+      const u = t.uitslagen.find((x) => x.eigen);
+      const teamUrl = `${location.origin}${pad('/teams/')}?team=${encodeURIComponent(t.slug)}`;
+      return { t, w, u, teamUrl, deelWedstrijd: w ? wedstrijdDeler(w, t.naam, teamUrl) : null };
+    }).sort((a, b) => (a.w?.datum.getTime() ?? Infinity) - (b.w?.datum.getTime() ?? Infinity));
+    if (!gegevens.length) return;
+
+    const blok = document.getElementById('mijn-team')!;
+    const meerdere = gegevens.length > 1;
+    document.getElementById('mijn-label')!.textContent = meerdere ? 'Mijn teams' : 'Mijn team';
+
+    // Meerdere teams: alleen een korte samenvatting per team; de details staan op de teampagina
+    if (meerdere) {
+      blok.querySelector('[data-inhoud]')!.innerHTML = `<div class="mijn-lijst">${gegevens.map(({ t, w, teamUrl }) => {
+        const route = w && elders(w) ? routeUrl(w) : null;
+        return `
+        <div class="mijn-rij">
+          <a class="mijn-rij-link" href="${esc(teamUrl)}">
+            <span class="kop mijn-rij-naam">${esc(t.naam)}</span>
+            ${w ? `
+              <span class="mijn-rij-wanneer"><strong>${esc(alleTijden(w))}</strong> ${esc(kortLabel(w.datum))} · ${waar(w)}${w.zaal ? ZAAL_LABEL : ''}</span>
+              <span class="mijn-rij-tegen">tegen ${esc(tegenstander(w))}</span>`
+            : '<span class="mijn-rij-tegen">Geen wedstrijd gepland</span>'}
+            <span class="mijn-rij-pijl">${ICOON_PIJL}</span>
+          </a>
+          ${route ? `<a class="mijn-rij-route" href="${esc(route)}" target="_blank" rel="noopener" aria-label="Route naar ${esc(w!.accommodatie)}" title="Route">${ICOON_ROUTE_GROOT}</a>` : ''}
+        </div>`;
+      }).join('')}</div>`;
+      blok.hidden = false;
+      return;
+    }
+
+    blok.querySelector('[data-inhoud]')!.innerHTML = gegevens.map(({ t, w, u, teamUrl }, i) => {
+      const route = w && elders(w) ? routeUrl(w) : null;
+      const details = w ? [
+        tweedeWedstrijd(w),
+        w.accommodatie ? [w.accommodatie, elders(w) ? w.plaats : ''].filter(Boolean).join(', ') : '',
+        w.veld ? `Veld ${w.veld.replace(/^veld\s*/i, '')}` : '',
+        w.kleedkamer ? `Kleedkamer ${w.kleedkamer}` : '',
+        w.verzameltijd ? `Verzamelen ${w.verzameltijd}` : '',
+      ].filter(Boolean) : [];
+      const dag = w ? dagLabel(w.datum) : '';
+      return `
+      <div class="mijn-team">
+        <div class="mijn-kop-rij">
+          <p class="kop mijn-naam">${esc(t.naam)}</p>
+          <a class="mijn-link" href="${esc(teamUrl)}">Teampagina ${ICOON_PIJL}</a>
+        </div>
+        ${w ? `
+          <p class="mijn-wanneer"><span class="mijn-tijd">${esc(w.tijd)}</span> ${esc(dag.charAt(0).toUpperCase() + dag.slice(1))}
+            <span class="badge ${waar(w) === 'Thuis' ? 'badge-thuis' : ''}">${waar(w)}</span>${w.zaal ? ZAAL_LABEL : ''}</p>
+          <p class="mijn-teams"><span class="mijn-tegen">tegen</span> ${esc(tegenstander(w))}</p>
+          ${details.length ? `<p class="mijn-info">${details.map(esc).join(' · ')}</p>` : ''}
+          <div class="mijn-knoppen">
+            ${route ? `<a class="knop knop-rood" href="${esc(route)}" target="_blank" rel="noopener">Route</a>` : ''}
+            <button type="button" class="knop knop-lijn" data-deel="wedstrijd" data-team="${i}">Delen</button>
+          </div>` : '<p class="melding">Er staat nog geen wedstrijd gepland.</p>'}
+        ${u ? `
+          <div class="mijn-uitslag">
+            <span class="mijn-uitslag-label">Laatste uitslag · ${esc(kortLabel(u.datum))}</span>
+            <span>${esc(u.thuis)} – ${esc(u.uit)}</span>
+            <span class="score">${esc(u.uitslag)}</span>
+            <button type="button" class="deel-mini" data-deel="uitslag" data-team="${i}" aria-label="Uitslag delen">Delen</button>
+          </div>` : ''}
+      </div>`;
+    }).join('');
+
+    blok.addEventListener('click', (e) => {
+      const knop = (e.target as HTMLElement).closest<HTMLElement>('[data-deel]');
+      const g = knop ? gegevens[Number(knop.dataset.team)] : null;
+      if (!g) return;
+      if (knop!.dataset.deel === 'wedstrijd' && g.deelWedstrijd) g.deelWedstrijd();
+      if (knop!.dataset.deel === 'uitslag' && g.u) deelTekst(uitslagTekst(g.u, g.teamUrl));
+    });
+    blok.hidden = false;
+  });
+
+  const afgelastKlaar = afgelastingen().then((lijstAfgelast) => {
+    if (!lijstAfgelast.length) return;
+    lijst('afgelastingen').innerHTML = lijstAfgelast.map((w, i) => `
+      <div class="afgelast-regel">
+        <span class="afgelast-wanneer">${esc(dagLabel(w.datum).split(' ')[0])} ${esc(w.tijd)}</span>
+        <s>${esc(w.thuis)} – ${esc(w.uit)}</s>
+        <button type="button" class="afgelast-deel" data-afgelast="${i}" aria-label="Afgelasting ${esc(w.thuis)} – ${esc(w.uit)} delen">Delen</button>
+      </div>`).join('');
+
+    // Coaches delen een afgelasting zo in de teamapp
+    const url = `${location.host.replace(/^www\./, '')}${pad('/#afgelastingen')}`;
+    const blok = document.getElementById('afgelastingen')!;
+    blok.addEventListener('click', (e) => {
+      const knop = (e.target as HTMLElement).closest<HTMLElement>('[data-afgelast], #afgelast-alles');
+      if (!knop) return;
+      deelTekst(afgelastTekst(knop.id === 'afgelast-alles' ? lijstAfgelast : [lijstAfgelast[Number(knop.dataset.afgelast)]], url));
+    });
+    if (lijstAfgelast.length > 1) document.getElementById('afgelast-alles')!.hidden = false;
+    blok.hidden = false;
+  }).catch(() => {});
+
+  const teamsKlaar = teams().then((alle) => {
+    const groepen = CATEGORIEEN.map((c) => ({ c, t: alle.filter((t) => t.categorie === c) })).filter((g) => g.t.length);
+    lijst('teams').innerHTML = groepen.map(({ c, t }) => `
+      <h3 class="groep">${c}</h3>
+      <div class="teams">
+        ${t.map((tm) => `<a class="team${mijn.includes(tm.slug) ? ' team-mijn' : ''}" href="${pad('/teams/')}?team=${encodeURIComponent(tm.slug)}">${mijn.includes(tm.slug) ? '<span class="ster" aria-label="Mijn team">★</span>' : ''}${esc(tm.naam.replace(/^VZV\s+(?=O\d)/, ''))}
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>`).join('')}
+      </div>`).join('');
+    if (!mijn.length) document.getElementById('teams-tip')!.hidden = false;  }).catch(() => fout('teams', 'De teams konden niet worden geladen.'));
+
+  Promise.allSettled([mededeling, programmaKlaar, afgelastKlaar, teamsKlaar, mijnKlaar]).then(naarAnker);
+</script>
+
+<style>
+  .mededeling { background: var(--rood); color: var(--wit); }
+  .mededeling-in { display: flex; gap: 14px; align-items: flex-start; padding-block: 16px; font-weight: 600; font-size: 18px; }
+  .mededeling-in svg { flex: none; margin-top: 3px; }
+  .mededeling-tekst :global(p) { margin: 0 0 6px; }
+  .mededeling-tekst :global(p:last-child) { margin: 0; }
+  .mededeling-tekst :global(a) { color: var(--wit); }
+
+  .held { background: var(--inkt); color: var(--wit); position: relative; overflow: hidden; }
+  .held-rij { position: relative; display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-end; justify-content: space-between; padding-block: 72px 64px; }
+  .held-tekst { flex: 1 1 520px; min-width: 0; }
+  .held-tekst .label { margin-bottom: 12px; }
+  /* "Samen trots" is de visie van de club: in rood */
+  .held-visie { color: var(--rood); }
+  .held-intro { margin: 20px 0 32px; font-size: 19px; color: #d9d9d6; max-width: 520px; }
+  .held-knoppen { display: flex; flex-wrap: wrap; gap: 12px; }
+  .volgende { flex: 0 1 380px; min-width: 0; background: var(--wit); color: var(--inkt); border-radius: var(--radius); padding: 24px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35); }
+  .volgende[hidden] { display: none; }
+  @media (max-width: 600px) { .held-rij { padding-block: 48px; } .volgende { flex-basis: 100%; padding: 20px; } }
+
+  .acties { background: var(--vlak); }
+  .acties-rij { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; padding-block: 32px; }
+  .actie { display: flex; gap: 16px; align-items: center; background: var(--wit); border: 2px solid var(--lijn); border-radius: var(--radius); padding: 20px; text-decoration: none; color: var(--inkt); }
+  .actie:hover { border-color: var(--rood); color: var(--inkt); }
+  .actie-icoon { flex: 0 0 48px; height: 48px; border-radius: 50%; background: var(--rood); color: var(--wit); display: flex; align-items: center; justify-content: center; }
+  .actie-tekst { display: flex; flex-direction: column; }
+  .actie-tekst strong { font-size: 18px; }
+  .actie-tekst span { font-size: 15px; color: var(--grijs-tekst); }
+
+  .afgelast { padding-top: 48px; }
+  .afgelast-kader { border: 2px solid var(--rood); border-radius: var(--radius); overflow: hidden; }
+  .afgelast-kop { background: var(--rood); color: var(--wit); padding: 12px 20px; display: flex; align-items: center; gap: 10px; }
+  .afgelast-kop h2 { margin: 0; font-size: 16px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .afgelast-alles { margin-left: auto; font: inherit; font-size: 14px; font-weight: 700; color: var(--wit); background: none; border: 2px solid rgba(255, 255, 255, 0.7); border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+  .afgelast-alles:hover { background: var(--wit); color: var(--rood); }
+  .afgelast-alles[hidden] { display: none; }
+  .blok { padding-top: 56px; }
+  .blok-kop { margin-bottom: 24px; }
+  .dagen { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+
+  /* Rijen die door het script worden gevuld */
+  .afgelast :global(.afgelast-regel) { display: grid; grid-template-columns: minmax(0, 110px) minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 12px 8px 20px; border-top: 1px solid #f6c9ce; background: #fff6f7; }
+  .afgelast :global(.afgelast-deel) { font: inherit; font-size: 14px; font-weight: 700; color: var(--rood-tekst); background: none; border: 0; padding: 8px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .afgelast :global(.afgelast-wanneer) { font-weight: 700; color: var(--rood-donker); text-transform: capitalize; }
+  .afgelast :global(s) { text-decoration-color: var(--rood); }
+  .blok :global(.dag) { flex: 1 1 320px; min-width: 0; border: 1px solid var(--lijn); border-radius: var(--radius); overflow: hidden; }
+  .blok :global(.dag-kop) { background: var(--inkt); color: var(--wit); padding: 14px 20px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; font-size: 15px; min-height: 52px; display: flex; align-items: center; }
+  .blok :global(.regel) { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--lijn-zacht); min-height: 50px; }
+  .blok :global(.tijd) { font-weight: 700; color: var(--rood-tekst); font-variant-numeric: tabular-nums; }
+  .blok :global(.regel-extra) { display: block; margin-top: 2px; font-size: 13px; font-weight: 600; color: #6b6b66; }
+  .blok :global(.streep) { color: var(--grijs-zacht); }
+  .blok :global(.badge) { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; background: var(--lijn-zacht); color: var(--grijs-tekst); padding: 4px 8px; border-radius: 4px; }
+  .blok :global(.badge-thuis) { background: var(--rood-licht); color: var(--rood-donker); }
+  .blok :global(.groep) { margin: 0 0 12px; font-size: 14px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--grijs-tekst); }
+  .blok :global(.teams) { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-bottom: 28px; }
+  .blok :global(.team) { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 18px; border-radius: 8px; background: var(--vlak); color: var(--inkt); text-decoration: none; font-family: var(--display); font-weight: 800; font-size: 24px; text-transform: uppercase; }
+  .blok :global(a.team:hover) { background: var(--rood); color: var(--wit); }
+  .blok :global(.melding) { color: var(--grijs-tekst); }
+  .blok :global(a.badge-route) { display: inline-flex; align-items: center; gap: 4px; text-decoration: none; background: var(--wit); border: 1px solid var(--lijn); color: var(--inkt); }
+  .blok :global(a.badge-route:hover) { background: var(--inkt); border-color: var(--inkt); color: var(--wit); }
+  .blok :global(.team-mijn) { background: var(--rood-licht); }
+  .blok :global(.ster) { color: var(--rood); margin-right: 6px; }
+  .teams-tip { margin: -8px 0 20px; color: var(--grijs-tekst); }
+  .teams-tip[hidden] { display: none; }
+
+  .blok-kop-rij { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+  .blok-kop-rij .blok-kop { margin-bottom: 0; }
+  .deel-knop { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 6px; border: 2px solid var(--inkt); background: var(--wit); color: var(--inkt); font: inherit; font-weight: 700; cursor: pointer; }
+  .deel-knop:hover { background: var(--inkt); color: var(--wit); }
+  .deel-knop:focus-visible { outline: 3px solid var(--inkt); outline-offset: 3px; }
+  .deel-knop[hidden] { display: none; }
+  .deel-knop:disabled { opacity: 0.6; cursor: wait; }
+  .deel-status { margin: -12px 0 20px; font-size: 14px; color: var(--grijs-tekst); }
+  .deel-status:empty { display: none; }
+
+  /* Mijn team (kaart in de kop van de homepage) */
+  .mijn > .label { margin-bottom: 6px; }
+  .mijn :global(.mijn-kop-rij) { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .mijn :global(.mijn-link) { flex: none; display: inline-flex; align-items: center; gap: 2px; padding: 6px 8px 6px 14px; border: 2px solid var(--lijn); border-radius: 999px; color: var(--inkt); text-decoration: none; font-weight: 700; font-size: 14px; white-space: nowrap; }
+  .mijn :global(.mijn-link:hover) { background: var(--inkt); border-color: var(--inkt); color: var(--wit); }
+  /* Meerdere teams: korte samenvatting, elke rij is een link naar de teampagina */
+  .mijn :global(.mijn-lijst) { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+  .mijn :global(.mijn-rij) { display: flex; gap: 8px; }
+  .mijn :global(.mijn-rij-link) { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: center; padding: 12px 10px 12px 14px; border-radius: 8px; background: var(--vlak); color: var(--inkt); text-decoration: none; }
+  .mijn :global(.mijn-rij-link:hover) { background: var(--rood-licht); }
+  .mijn :global(.mijn-rij-naam) { font-size: 22px; line-height: 1; }
+  .mijn :global(.mijn-rij-wanneer) { margin-top: 6px; font-size: 14px; color: var(--grijs-tekst); }
+  .mijn :global(.mijn-rij-wanneer strong) { color: var(--rood-tekst); font-size: 16px; }
+  .mijn :global(.mijn-rij-tegen) { margin-top: 2px; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+  .mijn :global(.mijn-rij-pijl) { grid-column: 2; grid-row: 1 / span 3; color: var(--grijs-tekst); display: flex; }
+  .mijn :global(.mijn-rij-link:hover .mijn-rij-pijl) { color: var(--rood); }
+  .mijn :global(.mijn-rij-route) { flex: none; width: 48px; display: flex; align-items: center; justify-content: center; border-radius: 8px; border: 2px solid var(--lijn); color: var(--inkt); }
+  .mijn :global(.mijn-rij-route:hover) { background: var(--inkt); border-color: var(--inkt); color: var(--wit); }
+  .mijn :global(.mijn-naam) { margin: 0; font-size: 34px; line-height: 1; overflow-wrap: anywhere; min-width: 0; }
+
+  .mijn :global(.mijn-wanneer) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; color: var(--grijs-tekst); font-size: 15px; }
+  .mijn :global(.mijn-tijd) { font-family: var(--display); font-weight: 800; font-size: 30px; color: var(--rood-tekst); }
+  .mijn :global(.mijn-teams) { margin: 8px 0 4px; font-size: 19px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+  .mijn :global(.mijn-tegen) { font-weight: 500; color: var(--grijs-tekst); }
+  .mijn :global(.mijn-info) { margin: 0; color: var(--grijs-tekst); font-size: 14px; }
+  .mijn :global(.mijn-knoppen) { margin-top: 16px; }
+  .mijn :global(.mijn-knoppen .knop) { min-height: 42px; padding: 0 18px; font-size: 15px; }
+  .mijn :global(.mijn-uitslag) { margin-top: 18px; }
+  .mijn :global(.badge) { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; background: var(--lijn-zacht); color: var(--grijs-tekst); padding: 4px 8px; border-radius: 4px; }
+  .mijn :global(.badge-thuis) { background: var(--rood-licht); color: var(--rood-donker); }
+  .mijn :global(.mijn-knoppen) { display: flex; flex-wrap: wrap; gap: 10px; }
+  .mijn :global(.knop-lijn) { border-color: var(--inkt); color: var(--inkt); background: var(--wit); }
+  .mijn :global(.knop-lijn:hover) { background: var(--inkt); color: var(--wit); }
+  .mijn :global(.mijn-uitslag) { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 12px; align-items: center; padding-top: 16px; border-top: 1px solid var(--lijn-zacht); }
+  .mijn :global(.mijn-uitslag-label) { grid-column: 1 / -1; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--grijs-tekst); }
+  .mijn :global(.score) { font-family: var(--display); font-weight: 800; font-size: 22px; background: var(--inkt); color: var(--wit); padding: 2px 10px; border-radius: 4px; white-space: nowrap; }
+  .mijn :global(.deel-mini) { font: inherit; font-size: 14px; font-weight: 700; color: var(--rood-tekst); background: none; border: 0; padding: 8px 4px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .mijn :global(.melding) { color: var(--grijs-tekst); margin: 0; }
+  @media (max-width: 600px) { .mijn :global(.mijn-knoppen .knop) { flex: 1 1 auto; } }
+</style>

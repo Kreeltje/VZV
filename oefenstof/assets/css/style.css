@@ -1,0 +1,191 @@
+/* VZV-huisstijl over Bootstrap heen: dezelfde kleuren en letters als vzvvoetbal.nl
+   en de vrijwilligersplanning. Rood en zwart komen uit het logo. */
+
+:root {
+  --vzv-rood: #e3000f;
+  --vzv-rood-tekst: #c4000d;
+  --vzv-rood-donker: #a8000b;
+  --vzv-rood-licht: #fde7e8;
+  --vzv-inkt: #1a1a18;
+  --vzv-grijs: #555551;
+  --vzv-lijn: #e6e6e3;
+  --vzv-vlak: #f4f4f2;
+  --vzv-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+
+  --bs-body-font-family: 'Barlow', system-ui, sans-serif;
+  --bs-body-color: var(--vzv-inkt);
+  --bs-body-bg: var(--vzv-vlak);
+  --bs-link-color: var(--vzv-rood-tekst);
+  --bs-link-color-rgb: 196, 0, 13;
+  --bs-link-hover-color: var(--vzv-rood-donker);
+  --bs-link-hover-color-rgb: 168, 0, 11;
+  --bs-danger: var(--vzv-rood);
+  --bs-danger-rgb: 227, 0, 15;
+  --bs-border-radius: 8px;
+  --bs-border-color: var(--vzv-lijn);
+  --bs-focus-ring-color: rgba(227, 0, 15, 0.25);
+}
+
+body { font-size: 16px; }
+.bg-light { background-color: var(--vzv-vlak) !important; }
+
+/* Koppen in de schuine, smalle clubletter */
+h1, h2, h3, .h1, .h2, .h3, .vzv-kop {
+  font-family: var(--vzv-display);
+  font-weight: 800;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 1;
+}
+h1, .h1 { font-size: clamp(32px, 5vw, 44px); }
+h3, .h3 { font-size: clamp(28px, 4vw, 36px); }
+h4, .h4, h5, .h5 { font-weight: 700; }
+h3 .bi { color: var(--vzv-rood); font-size: 0.8em; }
+
+/* Knoppen: hoofdactie in clubrood, de rest wit met donkere rand */
+.btn { font-weight: 700; border-radius: 6px; }
+.btn-success, .btn-primary, .btn-danger {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--vzv-rood);
+  --bs-btn-border-color: var(--vzv-rood);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--vzv-rood-donker);
+  --bs-btn-hover-border-color: var(--vzv-rood-donker);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--vzv-rood-donker);
+  --bs-btn-active-border-color: var(--vzv-rood-donker);
+  --bs-btn-disabled-bg: var(--vzv-rood);
+  --bs-btn-disabled-border-color: var(--vzv-rood);
+  --bs-btn-focus-shadow-rgb: 227, 0, 15;
+}
+.btn-outline-success, .btn-outline-secondary {
+  --bs-btn-color: var(--vzv-inkt);
+  --bs-btn-border-color: #cfcfcb;
+  --bs-btn-bg: #fff;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--vzv-inkt);
+  --bs-btn-hover-border-color: var(--vzv-inkt);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--vzv-inkt);
+  --bs-btn-active-border-color: var(--vzv-inkt);
+  --bs-btn-disabled-color: #9a9a96;
+  --bs-btn-disabled-bg: #fff;
+  --bs-btn-disabled-border-color: var(--vzv-lijn);
+}
+.btn-outline-danger {
+  --bs-btn-color: var(--vzv-rood-tekst);
+  --bs-btn-border-color: #cfcfcb;
+  --bs-btn-bg: #fff;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--vzv-rood);
+  --bs-btn-hover-border-color: var(--vzv-rood);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--vzv-rood-donker);
+  --bs-btn-active-border-color: var(--vzv-rood-donker);
+}
+/* Keuzeknoppen (link plakken / video uploaden): gekozen = zwart */
+.btn-check:checked + .btn-outline-success {
+  background: var(--vzv-inkt);
+  border-color: var(--vzv-inkt);
+  color: #fff;
+}
+
+.form-control, .form-select { background-color: #fff; }
+.form-control:focus, .form-select:focus { border-color: var(--vzv-inkt); box-shadow: 0 0 0 0.2rem rgba(26, 26, 24, 0.12); }
+.form-check-input:checked { background-color: var(--vzv-rood); border-color: var(--vzv-rood); }
+.form-check-input:focus { border-color: var(--vzv-inkt); box-shadow: 0 0 0 0.2rem rgba(26, 26, 24, 0.12); }
+.form-label { font-weight: 600; }
+.form-label.small { font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; font-size: 12px; }
+
+.card { --bs-card-bg: #fff; border: 1px solid var(--vzv-lijn); border-radius: 10px; box-shadow: none !important; }
+.card-img-top { border-top-left-radius: 9px; border-top-right-radius: 9px; }
+.card-img-top.bg-light { background: #ebebe8 !important; }
+.list-group { --bs-list-group-bg: #fff; }
+.list-group-item { border-color: var(--vzv-lijn); }
+.badge { font-weight: 700; letter-spacing: 0.02em; }
+
+/* Teams en datums: rode labels */
+.bg-success-subtle { background-color: var(--vzv-rood-licht) !important; }
+.text-success-emphasis { color: var(--vzv-rood-donker) !important; }
+.border-success-subtle { border-color: #f6c2c6 !important; }
+.text-success { color: var(--vzv-rood) !important; }
+/* Station-begeleider: donker label */
+.bg-primary-subtle { background-color: var(--vzv-inkt) !important; }
+.text-primary-emphasis { color: #fff !important; }
+.border-primary-subtle { border-color: var(--vzv-inkt) !important; }
+
+.alert { border-radius: 8px; }
+.alert-light { background: #fff; }
+
+/* Tabellen (beheer) */
+.table { --bs-table-bg: #fff; }
+.table > thead th { background: var(--vzv-inkt); color: #fff; font-weight: 700; border: 0; white-space: nowrap; }
+.table-responsive { border: 1px solid var(--vzv-lijn); border-radius: 10px; overflow: hidden; overflow-x: auto; }
+.table-responsive .table { margin-bottom: 0; }
+
+/* ---------- Bovenbalk ---------- */
+.vzv-balk {
+  background: #fff;
+  border-bottom: 4px solid var(--vzv-rood);
+  /* Zorgt dat de balk niet onder de notch/statusbalk schuift wanneer de
+     site als app (standalone) geïnstalleerd draait op een telefoon. */
+  padding-top: calc(env(safe-area-inset-top, 0px) + 6px);
+  padding-bottom: 6px;
+}
+.vzv-merk { display: flex; align-items: center; gap: 10px; text-decoration: none; margin-right: 1.5rem; }
+.vzv-merk img { height: 42px; width: auto; }
+.vzv-merk span { font-family: var(--vzv-display); font-weight: 800; font-style: italic; text-transform: uppercase; color: var(--vzv-rood); font-size: 22px; line-height: 1; }
+.vzv-balk .navbar-toggler { border: 1px solid #cfcfcb; padding: 4px 10px; font-size: 24px; color: var(--vzv-inkt); }
+.vzv-balk .navbar-toggler:focus { box-shadow: 0 0 0 0.2rem rgba(26, 26, 24, 0.12); }
+.vzv-balk .nav-link { color: var(--vzv-inkt); font-weight: 600; border-radius: 6px; padding: 8px 12px !important; display: flex; align-items: center; gap: 8px; }
+.vzv-balk .nav-link:hover, .vzv-balk .nav-link:focus { color: var(--vzv-rood-tekst); }
+.vzv-balk .nav-link.active { color: #fff; background: var(--vzv-rood); }
+.vzv-balk .nav-link.active .vzv-teller { background: #fff; color: var(--vzv-rood); }
+.vzv-teller { background: var(--vzv-rood); color: #fff; }
+.vzv-wie { display: flex; align-items: center; gap: 10px; }
+.vzv-wie-naam { color: var(--vzv-grijs); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.vzv-mandje { display: inline-flex; align-items: center; gap: 4px; background: var(--vzv-rood); color: #fff; font-weight: 700; border-radius: 6px; padding: 6px 10px; text-decoration: none; }
+.vzv-mandje:hover { color: #fff; background: var(--vzv-rood-donker); }
+
+@media (min-width: 992px) {
+  .vzv-balk .nav-item + .nav-item { margin-left: 2px; }
+  .vzv-wie { margin-left: 14px; padding-left: 14px; border-left: 1px solid var(--vzv-lijn); }
+}
+@media (max-width: 991.98px) {
+  .vzv-balk .navbar-collapse { border-top: 1px solid var(--vzv-lijn); margin-top: 8px; padding-top: 8px; }
+  .vzv-balk .nav-link { padding: 12px !important; }
+  .vzv-wie { justify-content: space-between; border-top: 1px solid var(--vzv-lijn); margin-top: 8px; padding: 12px 0 6px; }
+}
+
+.vzv-voet { text-align: center; color: var(--vzv-grijs); font-size: 13px; padding: 24px 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
+
+/* ---------- Oefeningen ---------- */
+.vzv-oefening { transition: border-color 0.15s; }
+.vzv-oefening:hover { border-color: #bdbdb8; }
+.vzv-oefening .card-title { font-weight: 700; }
+.vzv-filter { background: #fff; }
+
+.ratio-9x16 {
+  --bs-aspect-ratio: 177.7778%;
+}
+
+/* Vaste minimale tapgrootte voor icoon-only knoppen (bijv. omhoog/omlaag/
+   verwijderen bij een training), zodat ze op een telefoon prettig en
+   nauwkeurig te bedienen zijn, ook als ze dicht naast elkaar staan. */
+.btn-icoon {
+  min-width: 40px;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---------- Inlogscherm ---------- */
+.vzv-los { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; background: var(--vzv-inkt); }
+.vzv-los-kaart { width: 100%; max-width: 420px; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35); }
+.vzv-los-kop { text-align: center; padding: 28px 24px 18px; border-bottom: 8px solid var(--vzv-rood); }
+.vzv-los-kop img { height: 64px; width: auto; }
+.vzv-los-kop h1 { margin: 14px 0 0; font-size: 34px; }
+.vzv-los-kop p { margin: 4px 0 0; color: var(--vzv-grijs); }
+.vzv-los-body { padding: 24px; }

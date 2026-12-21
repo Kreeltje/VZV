@@ -1,0 +1,35 @@
+node_modules/
+dist/
+dist-test/
+.astro/
+# Kopie van de oude site, bevat wachtwoorden (textpattern/config.php)
+oud/
+
+# Kopie van de server, kan wachtwoorden bevatten
+_backup-server/
+
+# Inloggegevens en sleutels (voorbeeldbestanden *.example.php mogen wel mee)
+config.php
+mail.php
+sleutels.php
+abonnees.json
+verstuurd.json
+.env*
+
+# Logs
+error_log
+*.log
+
+# Persoonsgegevens
+sportlink_export-*.csv
+*.csv
+Screenshot_*.jpg
+
+# Geüploade bestanden van de site (staan op de server, mogelijk persoonsgegevens)
+**/uploads/**
+!**/uploads/**/
+!**/uploads/**/.htaccess
+!**/uploads/.gitkeep
+
+# Oude kopie van de planning-app
+vrijwilligers_oud/

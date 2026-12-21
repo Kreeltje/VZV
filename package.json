@@ -1,0 +1,17 @@
+{
+  "name": "vzvvoetbal",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "build:test": "astro build --base /test --outDir dist-test",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@tiptap/core": "^3.32.0",
+    "@tiptap/pm": "^3.32.0",
+    "@tiptap/starter-kit": "^3.32.0",
+    "astro": "^7.4.2"
+  }
+}

@@ -1,0 +1,11 @@
+[
+  { "functie": "Voorzitter", "naam": "Peter Wit", "email": "voorzitter@vzvvoetbal.nl", "telefoon": "06-51310384" },
+  { "functie": "Sponsorzaken", "naam": "Arjen de Bruijne", "email": "sponsorzaken@vzvvoetbal.nl", "telefoon": "06-81572759" },
+  { "functie": "Secretaris", "naam": "Thomas Droog", "email": "secretaris@vzvvoetbal.nl", "telefoon": "" },
+  { "functie": "Materialen", "naam": "Koos Ligthart", "email": "koosligthart@quicknet.nl", "telefoon": "06-12887480" },
+  { "functie": "Wedstrijdsecretaris", "naam": "Quirien Kramer", "email": "wedstrijdzaken@vzvvoetbal.nl", "telefoon": "06-23082908" },
+  { "functie": "Wedstrijdsecretaris jeugd", "naam": "Ralf van der Kroon", "email": "ralfensaskia@gmail.com", "telefoon": "06-10468905" },
+  { "functie": "Penningmeester", "naam": "Sam Burger", "email": "penningmeester@vzvvoetbal.nl", "telefoon": "06-52882639" },
+  { "functie": "Jeugdvoorzitter", "naam": "Sebas Wit", "email": "jeugdvoorzitter@vzvvoetbal.nl", "telefoon": "06-54277839" },
+  { "functie": "Ledenadministratie", "naam": "Leo Moras", "email": "ledenadministratie@vzvvoetbal.nl", "telefoon": "06-30754575" }
+]

@@ -1,0 +1,56 @@
+---
+// Overzicht van de gedragsregels, en met ?pagina=<slug> één pagina.
+// De pagina's worden in het beheer aangemaakt en aangepast.
+import Basis from '../../layouts/Basis.astro';
+import { pad } from '../../scripts/pad';
+---
+<Basis titel="Gedragsregels">
+  <section class="pagina-kop">
+    <div class="strepen" aria-hidden="true" style="--s: 1.2; bottom: 32px; width: 360px;"><span></span><span></span><span></span><span></span></div>
+    <div class="container in">
+      <p class="label" id="boven" style="color: var(--rood);" hidden><a href={pad('/gedragsregels/')} style="color: inherit; text-decoration: none;">← Gedragsregels</a></p>
+      <h1 class="kop kop-xl" id="titel">Gedragsregels</h1>
+    </div>
+  </section>
+
+  <div class="container" id="inhoud">
+    <div class="lijst">{[1, 2, 3].map(() => <span class="item"><span class="skelet" style="width: 60%;"></span></span>)}</div>
+  </div>
+</Basis>
+
+<script>
+  import { inhoud, esc, persoonKaart, type Gedragsregel } from '../../scripts/inhoud';
+  import { pad } from '../../scripts/pad';
+
+  const slug = new URLSearchParams(location.search).get('pagina');
+  const vak = document.getElementById('inhoud')!;
+  const pijl = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>';
+
+  inhoud<Gedragsregel[]>('gedragsregels').then((paginas) => {
+    const pagina = slug ? paginas.find((p) => p.slug === slug) : null;
+
+    if (!pagina) {
+      vak.innerHTML = `<div class="lijst">${paginas.map((p) =>
+        `<a class="item" href="${pad('/gedragsregels/')}?pagina=${encodeURIComponent(p.slug)}">${esc(p.titel)}${pijl}</a>`).join('')}</div>`;
+      return;
+    }
+
+    document.title = `${pagina.titel} | VZV`;
+    document.getElementById('titel')!.textContent = pagina.titel;
+    document.getElementById('boven')!.hidden = false;
+    vak.innerHTML = `
+      <div class="tekst">
+        ${pagina.personen.length ? `<div class="personen" style="margin-bottom: 32px;">${pagina.personen.map((p) => persoonKaart(p)).join('')}</div>` : ''}
+        ${pagina.html}
+      </div>`;
+  }).catch(() => { vak.innerHTML = '<p>De gedragsregels konden niet worden geladen.</p>'; });
+</script>
+
+<style>
+  .pagina-kop { background: var(--inkt); color: var(--wit); position: relative; overflow: hidden; margin-bottom: 40px; }
+  .in { position: relative; padding-block: 48px; display: flex; flex-direction: column; gap: 12px; }
+  .label[hidden] { display: none; }
+  #inhoud :global(.lijst) { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  #inhoud :global(.item) { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 0 20px; border-radius: var(--radius); background: var(--vlak); color: var(--inkt); text-decoration: none; font-weight: 700; font-size: 18px; }
+  #inhoud :global(a.item:hover) { background: var(--rood); color: var(--wit); }
+</style>

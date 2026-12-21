@@ -1,0 +1,760 @@
+---
+// Beheer van de vaste teksten. De serverkant staat in public/beheer/api.php.
+import '../../styles/global.css';
+import '../../styles/beheer.css';
+import { pad } from '../../scripts/pad';
+---
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Beheer | VZV</title>
+  <link rel="icon" href={pad('/favicon.ico')}>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="beheer">
+
+  <!-- Laden -->
+  <div class="scherm midden" id="scherm-laden">
+    <span class="skelet" style="width: 200px;"></span>
+  </div>
+
+  <!-- Inloggen en eerste installatie -->
+  <div class="scherm inlog-achtergrond" id="scherm-inloggen" hidden>
+    <div class="strepen" aria-hidden="true" style="top: 15%; width: 520px;"><span></span><span></span><span></span><span></span></div>
+    <main class="inlog-kaart">
+      <img src={pad('/logo.png')} alt="Voetbalvereniging VZV" class="inlog-logo" width="350" height="150">
+
+      <form id="form-inloggen" class="inlog-form">
+        <h1 class="kop">Beheer</h1>
+        <label class="b-veld">Gebruikersnaam<input name="gebruikersnaam" autocomplete="username" autocapitalize="none" required></label>
+        <label class="b-veld">Wachtwoord
+          <span class="wachtwoord-wrap">
+            <input name="wachtwoord" type="password" autocomplete="current-password" required>
+            <button type="button" class="toon-wachtwoord" aria-label="Wachtwoord tonen">Toon</button>
+          </span>
+        </label>
+        <p class="b-fout" role="alert" hidden></p>
+        <button class="knop knop-rood breed" type="submit">Inloggen</button>
+        <button type="button" class="b-link" data-naar="form-vergeten">Wachtwoord vergeten?</button>
+      </form>
+
+      <form id="form-vergeten" class="inlog-form" hidden>
+        <h1 class="kop">Wachtwoord vergeten</h1>
+        <p class="b-uitleg">Vul je gebruikersnaam of e-mailadres in. Je krijgt dan een mail met een link om een nieuw wachtwoord te kiezen.</p>
+        <label class="b-veld">Gebruikersnaam of e-mailadres<input name="gebruikersnaam" autocomplete="username" autocapitalize="none" required></label>
+        <p class="b-fout" role="alert" hidden></p>
+        <button class="knop knop-rood breed" type="submit">Stuur link</button>
+        <button type="button" class="b-link" data-naar="form-inloggen">Terug naar inloggen</button>
+      </form>
+
+      <form id="form-instellen" class="inlog-form" hidden>
+        <h1 class="kop">Kies je wachtwoord</h1>
+        <label class="b-veld">Nieuw wachtwoord <span class="b-hint">minimaal 10 tekens</span>
+          <span class="wachtwoord-wrap">
+            <input name="wachtwoord" type="password" autocomplete="new-password" minlength="10" required>
+            <button type="button" class="toon-wachtwoord" aria-label="Wachtwoord tonen">Toon</button>
+          </span>
+        </label>
+        <label class="b-veld">Herhaal wachtwoord<input name="herhaal" type="password" autocomplete="new-password" minlength="10" required></label>
+        <p class="b-fout" role="alert" hidden></p>
+        <button class="knop knop-rood breed" type="submit">Opslaan en inloggen</button>
+      </form>
+
+      <form id="form-setup" class="inlog-form" hidden>
+        <h1 class="kop">Welkom!</h1>
+        <p class="b-uitleg">Maak de eerste beheerder aan. De eenmalige code staat op de server in <code>beheer/eenmalige-code.php</code>. Download dat bestand via FTP en open het in Kladblok.</p>
+        <label class="b-veld">Eenmalige code<input name="code" autocomplete="off" autocapitalize="characters" required></label>
+        <label class="b-veld">Gebruikersnaam<input name="gebruikersnaam" autocomplete="username" autocapitalize="none" required></label>
+        <label class="b-veld">E-mailadres <span class="b-hint">voor als je je wachtwoord vergeet</span><input name="email" type="email" autocomplete="email"></label>
+        <label class="b-veld">Wachtwoord <span class="b-hint">minimaal 10 tekens</span>
+          <input name="wachtwoord" type="password" autocomplete="new-password" minlength="10" required>
+        </label>
+        <label class="b-veld">Herhaal wachtwoord<input name="herhaal" type="password" autocomplete="new-password" minlength="10" required></label>
+        <p class="b-fout" role="alert" hidden></p>
+        <button class="knop knop-rood breed" type="submit">Beheerder aanmaken</button>
+      </form>
+    </main>
+  </div>
+
+  <!-- Beheer -->
+  <div class="scherm" id="scherm-beheer" hidden>
+    <header class="b-kop">
+      <a href={pad('/')} class="b-logo" aria-label="Naar de website"><img src={pad('/logo.png')} alt="" width="350" height="150"></a>
+      <span class="b-titel">Beheer</span>
+      <span class="b-wie" id="wie"></span>
+      <a class="b-link" href={pad('/')} target="_blank" rel="noopener">Bekijk site</a>
+      <button class="b-link" type="button" id="uitloggen">Uitloggen</button>
+    </header>
+
+    <div class="b-rij">
+      <nav class="b-menu" id="menu" aria-label="Onderdelen"></nav>
+      <main class="b-paneel" id="paneel" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <div class="b-toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    import { maakEditor, type TekstEditor } from '../../scripts/beheer/editor';
+    import { esc } from '../../scripts/sportlink';
+    import { pad } from '../../scripts/pad';
+    import { contributieVanNu } from '../../scripts/inhoud';
+
+    // ---------- Server ----------
+
+    let csrf = '';
+    let ik: { naam: string; rol: string; email: string } | null = null;
+
+    async function api(actie: string, body?: unknown, query = '') {
+      const res = await fetch(`${pad('/beheer/api.php')}?actie=${actie}${query}`, {
+        method: body === undefined ? 'GET' : 'POST',
+        headers: body === undefined ? {} : { 'Content-Type': 'application/json', 'X-CSRF': csrf },
+        body: body === undefined ? undefined : JSON.stringify(body),
+        credentials: 'same-origin',
+      });
+      let data: any;
+      try { data = await res.json(); } catch { throw new Error('De server gaf een onverwacht antwoord.'); }
+      if (res.status === 401 && actie !== 'inloggen') { toonInloggen('Je bent uitgelogd. Log opnieuw in.'); throw new Error(data.melding); }
+      if (!data.ok) throw new Error(data.melding || 'Er ging iets mis.');
+      if (data.csrf) csrf = data.csrf;
+      return data;
+    }
+
+    // ---------- Schermen ----------
+
+    const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+    const schermen = ['scherm-laden', 'scherm-inloggen', 'scherm-beheer'];
+    const toonScherm = (id: string) => schermen.forEach((s) => ($(s).hidden = s !== id));
+
+    function toast(tekst: string, soort: 'goed' | 'fout' = 'goed') {
+      const t = $('toast');
+      t.textContent = tekst;
+      t.className = `b-toast ${soort}`;
+      t.hidden = false;
+      clearTimeout((t as any).timer);
+      (t as any).timer = setTimeout(() => (t.hidden = true), 4000);
+    }
+
+    function formFout(form: HTMLFormElement, tekst = '', goed = false) {
+      const p = form.querySelector<HTMLElement>('.b-fout')!;
+      p.textContent = tekst;
+      p.hidden = !tekst;
+      p.classList.toggle('goed', goed);
+    }
+
+    // Op het inlogscherm staat steeds één formulier tegelijk
+    function toonFormulier(id: string, melding = '') {
+      toonScherm('scherm-inloggen');
+      document.querySelectorAll<HTMLFormElement>('.inlog-form').forEach((f) => (f.hidden = f.id !== id));
+      const form = $<HTMLFormElement>(id);
+      formFout(form, melding);
+      form.querySelector<HTMLInputElement>('input')!.focus();
+    }
+
+    function toonInloggen(melding = '') {
+      ik = null;
+      toonFormulier('form-inloggen', melding);
+    }
+
+    document.querySelectorAll<HTMLButtonElement>('[data-naar]').forEach((b) => b.addEventListener('click', () => toonFormulier(b.dataset.naar!)));
+
+    // Link uit een uitnodigings- of herstelmail: /beheer/#instellen=<token>
+    const token = location.hash.startsWith('#instellen=') ? location.hash.slice('#instellen='.length) : '';
+    if (token) history.replaceState(null, '', location.pathname);
+
+    async function start() {
+      try {
+        const s = await api('status');
+        if (token) {
+          toonFormulier('form-instellen');
+        } else if (s.setupNodig) {
+          toonFormulier('form-setup');
+          if (s.codeMislukt) formFout($<HTMLFormElement>('form-setup'), 'Het bestand eenmalige-code.php kon niet worden aangemaakt. Zet de rechten van de map beheer op 755 en ververs deze pagina.');
+        } else if (s.gebruiker) {
+          ik = { naam: s.gebruiker, rol: s.rol, email: s.email ?? '' };
+          toonBeheer();
+        } else toonInloggen();
+      } catch (e) {
+        toonScherm('scherm-inloggen');
+        formFout($<HTMLFormElement>('form-inloggen'), 'Het beheer is niet bereikbaar. Werkt PHP op de server?');
+      }
+    }
+
+    document.querySelectorAll<HTMLButtonElement>('.toon-wachtwoord').forEach((b) => b.addEventListener('click', () => {
+      const input = b.previousElementSibling as HTMLInputElement;
+      const zichtbaar = input.type === 'text';
+      input.type = zichtbaar ? 'password' : 'text';
+      b.textContent = zichtbaar ? 'Toon' : 'Verberg';
+      b.setAttribute('aria-label', zichtbaar ? 'Wachtwoord tonen' : 'Wachtwoord verbergen');
+    }));
+
+    $<HTMLFormElement>('form-inloggen').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target as HTMLFormElement;
+      const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
+      const knop = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+      knop.disabled = true;
+      try {
+        const r = await api('inloggen', d);
+        ik = { naam: r.gebruiker, rol: r.rol, email: r.email ?? '' };
+        form.reset();
+        formFout(form);
+        toonBeheer();
+      } catch (err) {
+        formFout(form, (err as Error).message);
+      } finally { knop.disabled = false; }
+    });
+
+    $<HTMLFormElement>('form-setup').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target as HTMLFormElement;
+      const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
+      if (d.wachtwoord !== d.herhaal) return formFout(form, 'De wachtwoorden zijn niet gelijk.');
+      try {
+        await api('setup', d);
+        ik = { naam: d.gebruikersnaam.toLowerCase(), rol: 'beheerder', email: d.email ?? '' };
+        toonBeheer();
+        toast('Welkom! Je bent de eerste beheerder.');
+      } catch (err) { formFout(form, (err as Error).message); }
+    });
+
+    $<HTMLFormElement>('form-vergeten').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target as HTMLFormElement;
+      const knop = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+      knop.disabled = true;
+      try {
+        await api('wachtwoord-vergeten', Object.fromEntries(new FormData(form)));
+        form.reset();
+        toonInloggen();
+        formFout($<HTMLFormElement>('form-inloggen'), 'Als we je kennen, staat er binnen een paar minuten een mail met een link in je inbox. Kijk ook in je spam.', true);
+      } catch (err) {
+        formFout(form, (err as Error).message);
+      } finally { knop.disabled = false; }
+    });
+
+    $<HTMLFormElement>('form-instellen').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target as HTMLFormElement;
+      const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
+      if (d.wachtwoord !== d.herhaal) return formFout(form, 'De wachtwoorden zijn niet gelijk.');
+      try {
+        const r = await api('wachtwoord-instellen', { token, wachtwoord: d.wachtwoord });
+        form.reset();
+        ik = { naam: r.gebruiker, rol: r.rol, email: r.email ?? '' };
+        toonBeheer();
+        toast('Je wachtwoord is ingesteld. Welkom!');
+      } catch (err) { formFout(form, (err as Error).message); }
+    });
+
+    $('uitloggen').addEventListener('click', async () => {
+      if (gewijzigd && !confirm('Je hebt wijzigingen die nog niet zijn opgeslagen. Toch uitloggen?')) return;
+      gewijzigd = false;
+      await api('uitloggen', {}).catch(() => {});
+      toonInloggen();
+    });
+
+    // ---------- Onderdelen ----------
+
+    interface Onderdeel {
+      id: string;
+      titel: string;
+      uitleg: string;
+      sleutel?: string;
+      bekijk?: string;
+      alleenBeheerder?: boolean;
+      maak(paneel: HTMLElement, data: any): (() => unknown) | void | Promise<void>;
+    }
+
+    let gewijzigd = false;
+    const markeer = () => { gewijzigd = true; };
+    window.addEventListener('beforeunload', (e) => { if (gewijzigd) e.preventDefault(); });
+
+    // Een lijst met regels die je kunt toevoegen, verwijderen en verschuiven
+    interface Veld { naam: string; label: string; type?: string; breed?: boolean; }
+
+    function herhaler(houder: HTMLElement, items: any[], velden: Veld[], nieuw: () => any, knopTekst: string) {
+      houder.classList.add('herhaler');
+      houder.innerHTML = `<div class="regels"></div><button type="button" class="b-knop-licht toevoegen">+ ${esc(knopTekst)}</button>`;
+      const regels = houder.querySelector<HTMLElement>('.regels')!;
+
+      const voegToe = (item: any, focus = false) => {
+        const regel = document.createElement('div');
+        regel.className = 'regel-kaart';
+        regel.innerHTML = `
+          <div class="regel-velden">
+            ${velden.map((v) => `<label class="b-veld ${v.breed ? 'breed' : ''}">${esc(v.label)}<input data-veld="${v.naam}" type="${v.type ?? 'text'}" value="${esc(item[v.naam] ?? '')}"></label>`).join('')}
+          </div>
+          <div class="regel-knoppen">
+            <button type="button" class="ikoon-knop" data-doe="op" aria-label="Omhoog" title="Omhoog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg></button>
+            <button type="button" class="ikoon-knop" data-doe="neer" aria-label="Omlaag" title="Omlaag"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+            <button type="button" class="ikoon-knop gevaar" data-doe="weg" aria-label="Verwijderen" title="Verwijderen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>
+          </div>`;
+        regels.append(regel);
+        if (focus) regel.querySelector('input')!.focus();
+      };
+      items.forEach((i) => voegToe(i));
+
+      houder.querySelector('.toevoegen')!.addEventListener('click', () => { voegToe(nieuw(), true); markeer(); });
+      regels.addEventListener('click', (e) => {
+        const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-doe]');
+        if (!b) return;
+        const regel = b.closest('.regel-kaart')!;
+        if (b.dataset.doe === 'op' && regel.previousElementSibling) regel.previousElementSibling.before(regel);
+        if (b.dataset.doe === 'neer' && regel.nextElementSibling) regel.nextElementSibling.after(regel);
+        if (b.dataset.doe === 'weg') regel.remove();
+        markeer();
+      });
+
+      return () => [...regels.querySelectorAll('.regel-kaart')].map((regel) =>
+        Object.fromEntries([...regel.querySelectorAll<HTMLInputElement>('[data-veld]')].map((i) => [i.dataset.veld, i.value.trim()])));
+    }
+
+    const persoonVelden: Veld[] = [
+      { naam: 'naam', label: 'Naam' },
+      { naam: 'email', label: 'E-mail', type: 'email' },
+      { naam: 'telefoon', label: 'Telefoon', type: 'tel' },
+    ];
+
+    const onderdelen: Onderdeel[] = [
+      {
+        id: 'mededeling', sleutel: 'mededeling', bekijk: '/',
+        titel: 'Mededeling',
+        uitleg: 'Een opvallend bericht bovenaan de homepage, bijvoorbeeld "De kantine is zaterdag gesloten". Vul een einddatum in, of zet hem zelf uit als hij niet meer nodig is.',
+        maak(paneel, data) {
+          paneel.innerHTML = `
+            <label class="schakelaar"><input type="checkbox" id="m-actief" ${data.actief ? 'checked' : ''}><span></span> Toon de mededeling op de homepage</label>
+            <label class="b-veld smal m-tot">Tonen tot <span class="b-hint">datum en tijd; leeg = tot je hem uitzet</span>
+              <input type="datetime-local" id="m-tot" value="${esc(/^\d{4}-\d{2}-\d{2}$/.test(data.tot ?? '') ? `${data.tot}T23:59` : (data.tot ?? ''))}">
+            </label>
+            <div id="m-tekst"></div>`;
+          const ed = maakEditor($('m-tekst'), data.html, markeer, 'Tekst van de mededeling');
+          return () => ({ actief: $<HTMLInputElement>('m-actief').checked, tot: $<HTMLInputElement>('m-tot').value, html: ed.html() });
+        },
+      },
+      {
+        id: 'lidmaatschap', sleutel: 'lidmaatschap', bekijk: '/lid/',
+        titel: 'Lid worden',
+        uitleg: 'De tekst boven het aanmeldformulier op de pagina "Lid worden".',
+        maak(paneel, data) {
+          paneel.innerHTML = `
+            <h3 class="b-sub">Inleiding</h3><div id="l-intro"></div>
+            <h3 class="b-sub">Let op-blok</h3><div id="l-letop"></div>`;
+          const intro = maakEditor($('l-intro'), data.intro, markeer, 'Inleiding');
+          const letop = maakEditor($('l-letop'), data.letop, markeer, 'Let op-blok');
+          return () => ({ intro: intro.html(), letop: letop.html() });
+        },
+      },
+      {
+        id: 'vriendenclub', sleutel: 'vriendenclub', bekijk: '/vriendenclub/',
+        titel: 'Vriendenclub',
+        uitleg: 'De tekst op de pagina "Vriendenclub VZV". Zet er bijvoorbeeld ook bij bij wie je je kunt aanmelden.',
+        maak(paneel, data) {
+          paneel.innerHTML = '<div id="v-tekst"></div>';
+          const ed = maakEditor($('v-tekst'), data.html, markeer, 'Tekst over de Vriendenclub');
+          return () => ({ html: ed.html() });
+        },
+      },
+      {
+        id: 'zaalcompetitie', sleutel: 'zaalcompetitie', bekijk: '/teams/',
+        titel: 'Zaalcompetitie',
+        uitleg: 'De jeugdwintercompetitie van SZVV in de zaal. De site zoekt het programma, de uitslagen en de standen zelf op in het menu van de SZVV-site en zet de wedstrijden van VZV-teams op de site, van twee weken vóór de eerste tot een week na de laatste speeldag. Tijdens de competitie wordt het vaak ververst (op zaterdag elke 10 minuten), daarbuiten kijkt de site één keer per week of er een nieuwe competitie staat. Je hoeft hier dus normaal niets te doen.',
+        maak(paneel, data) {
+          data = data ?? {};
+          paneel.innerHTML = `
+            <label class="schakelaar"><input type="checkbox" id="z-actief" ${data.actief ? 'checked' : ''}><span></span> Zaalcompetitie op de site tonen</label>
+            <label class="b-veld">Site van SZVV <span class="b-hint">de site met in het menu het kopje "jeugdwintercompetitie"</span>
+              <input type="text" id="z-site" value="${esc(data.site ?? '')}" placeholder="https://szvv.nl">
+            </label>`;
+          return () => ({
+            actief: $<HTMLInputElement>('z-actief').checked,
+            site: $<HTMLInputElement>('z-site').value.trim(),
+          });
+        },
+      },
+      {
+        id: 'contributie', sleutel: 'contributie', bekijk: '/lid/',
+        titel: 'Contributie',
+        uitleg: 'De contributietabel op de pagina "Lid worden". Het seizoen en de geboortejaren regelt de site zelf: per 1 juli schuiven de jaren een jaar op. Hier pas je alleen de bedragen aan.',
+        maak(paneel, origineel) {
+          const data = contributieVanNu(origineel);
+          if (data.opgeschoven) markeer(); // nog niet opgeslagen: bij weggaan even vragen
+          paneel.innerHTML = `
+            ${data.opgeschoven ? `<p class="b-melding">Het is een nieuw seizoen: de geboortejaren zijn automatisch opgeschoven naar ${esc(data.seizoen)}. Kijk de bedragen na en klik op Opslaan.</p>` : ''}
+            <h3 class="b-sub">Seizoen ${esc(data.seizoen)}</h3>
+            <div class="regel-velden" style="max-width: 560px;">
+              ${data.rijen.map((r, i) => `
+                <label class="b-veld breed" style="display: grid; grid-template-columns: 1fr 140px; align-items: center; gap: 12px;">
+                  <span>${esc(r.geboortejaar)}</span>
+                  <input data-rij="${i}" value="${esc(r.bedrag)}" aria-label="Bedrag ${esc(r.geboortejaar)}">
+                </label>`).join('')}
+            </div>`;
+          return () => ({
+            seizoen: data.seizoen,
+            rijen: data.rijen.map((r, i) => ({ geboortejaar: r.geboortejaar, bedrag: paneel.querySelector<HTMLInputElement>(`[data-rij="${i}"]`)!.value.trim() })),
+          });
+        },
+      },
+      {
+        id: 'bestuur', sleutel: 'bestuur', bekijk: '/contact/',
+        titel: 'Bestuur',
+        uitleg: 'De mensen op de contactpagina. Laat e-mail of telefoon leeg als je die niet wilt tonen.',
+        maak(paneel, data) {
+          paneel.innerHTML = `<div id="b-lijst"></div>`;
+          return herhaler($('b-lijst'), data, [{ naam: 'functie', label: 'Functie' }, ...persoonVelden],
+            () => ({ functie: '', naam: '', email: '', telefoon: '' }), 'Persoon toevoegen');
+        },
+      },
+      {
+        id: 'gedragsregels', sleutel: 'gedragsregels', bekijk: '/gedragsregels/',
+        titel: 'Gedragsregels',
+        uitleg: 'Pagina\'s onder "Gedragsregels". Je kunt pagina\'s toevoegen, aanpassen, verschuiven en verwijderen.',
+        maak(paneel, data) {
+          paneel.innerHTML = `<div id="g-paginas" class="paginas"></div><button type="button" class="b-knop-licht" id="g-nieuw">+ Pagina toevoegen</button>`;
+          const houder = $('g-paginas');
+          const verzamelaars = new WeakMap<HTMLElement, () => unknown>();
+
+          const voegToe = (p: any, open = false) => {
+            const kaart = document.createElement('details');
+            kaart.className = 'pagina-kaart';
+            kaart.open = open;
+            kaart.innerHTML = `
+              <summary><span class="pagina-titel">${esc(p.titel || 'Nieuwe pagina')}</span>
+                <span class="regel-knoppen">
+                  <button type="button" class="ikoon-knop" data-doe="op" aria-label="Omhoog">↑</button>
+                  <button type="button" class="ikoon-knop" data-doe="neer" aria-label="Omlaag">↓</button>
+                  <button type="button" class="ikoon-knop gevaar" data-doe="weg" aria-label="Pagina verwijderen">✕</button>
+                </span>
+              </summary>
+              <div class="pagina-inhoud">
+                <label class="b-veld">Titel<input class="g-titel" value="${esc(p.titel)}"></label>
+                <h3 class="b-sub">Tekst</h3><div class="g-tekst"></div>
+                <h3 class="b-sub">Contactpersonen <span class="b-hint">optioneel, bijvoorbeeld vertrouwenspersonen</span></h3><div class="g-personen"></div>
+              </div>`;
+            houder.append(kaart);
+            const titel = kaart.querySelector<HTMLInputElement>('.g-titel')!;
+            titel.addEventListener('input', () => { kaart.querySelector('.pagina-titel')!.textContent = titel.value || 'Nieuwe pagina'; });
+            const ed: TekstEditor = maakEditor(kaart.querySelector('.g-tekst')!, p.html, markeer, `Tekst van ${p.titel || 'de pagina'}`);
+            const personen = herhaler(kaart.querySelector('.g-personen')!, p.personen ?? [], persoonVelden,
+              () => ({ naam: '', email: '', telefoon: '' }), 'Contactpersoon toevoegen');
+            verzamelaars.set(kaart, () => ({ titel: titel.value.trim(), html: ed.html(), personen: personen() }));
+            if (open) titel.focus();
+          };
+          data.forEach((p: any) => voegToe(p));
+
+          $('g-nieuw').addEventListener('click', () => { voegToe({ titel: '', html: '', personen: [] }, true); markeer(); });
+          houder.addEventListener('click', (e) => {
+            const b = (e.target as HTMLElement).closest<HTMLButtonElement>('summary [data-doe]');
+            if (!b) return;
+            e.preventDefault();
+            const kaart = b.closest<HTMLElement>('.pagina-kaart')!;
+            if (b.dataset.doe === 'op' && kaart.previousElementSibling) kaart.previousElementSibling.before(kaart);
+            if (b.dataset.doe === 'neer' && kaart.nextElementSibling) kaart.nextElementSibling.after(kaart);
+            if (b.dataset.doe === 'weg' && confirm(`Pagina "${kaart.querySelector('.pagina-titel')!.textContent}" verwijderen?`)) kaart.remove();
+            markeer();
+          });
+
+          return () => [...houder.querySelectorAll<HTMLElement>('.pagina-kaart')].map((k) => verzamelaars.get(k)!());
+        },
+      },
+      {
+        id: 'account',
+        titel: 'Mijn account',
+        uitleg: 'Je e-mailadres (voor als je je wachtwoord vergeet) en je wachtwoord.',
+        maak(paneel) {
+          paneel.innerHTML = `
+            <form id="f-email" class="b-form">
+              <label class="b-veld">E-mailadres<input name="email" type="email" autocomplete="email" value="${esc(ik!.email)}"></label>
+              <p class="b-fout" role="alert" hidden></p>
+              <button class="knop knop-rood" type="submit">E-mailadres opslaan</button>
+            </form>
+            <h3 class="b-sub">Wachtwoord wijzigen</h3>
+            <form id="f-wachtwoord" class="b-form">
+              <label class="b-veld">Huidig wachtwoord<input name="huidig" type="password" autocomplete="current-password" required></label>
+              <label class="b-veld">Nieuw wachtwoord <span class="b-hint">minimaal 10 tekens</span><input name="nieuw" type="password" autocomplete="new-password" minlength="10" required></label>
+              <label class="b-veld">Herhaal nieuw wachtwoord<input name="herhaal" type="password" autocomplete="new-password" minlength="10" required></label>
+              <p class="b-fout" role="alert" hidden></p>
+              <button class="knop knop-rood" type="submit">Wachtwoord wijzigen</button>
+            </form>`;
+          $('f-wachtwoord').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const form = e.target as HTMLFormElement;
+            const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
+            if (d.nieuw !== d.herhaal) return formFout(form, 'De nieuwe wachtwoorden zijn niet gelijk.');
+            try {
+              await api('wachtwoord', d);
+              form.reset();
+              formFout(form);
+              toast('Je wachtwoord is gewijzigd.');
+            } catch (err) { formFout(form, (err as Error).message); }
+          });
+          $('f-email').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const form = e.target as HTMLFormElement;
+            try {
+              const r = await api('gebruiker-email', { email: new FormData(form).get('email') });
+              ik!.email = r.email;
+              formFout(form);
+              toast('Je e-mailadres is opgeslagen.');
+            } catch (err) { formFout(form, (err as Error).message); }
+          });
+        },
+      },
+      {
+        id: 'gebruikers', alleenBeheerder: true,
+        titel: 'Gebruikers',
+        uitleg: 'Wie mag er inloggen? Een redacteur kan teksten aanpassen; een beheerder kan ook gebruikers toevoegen en verwijderen. Een nieuwe gebruiker krijgt een mail met een link om zelf een wachtwoord te kiezen.',
+        maak(paneel) {
+          paneel.innerHTML = `
+            <div id="u-uitnodiging" class="b-uitnodiging" hidden></div>
+            <div id="u-lijst" class="gebruikers"><span class="skelet"></span></div>
+            <h3 class="b-sub">Gebruiker toevoegen</h3>
+            <form id="f-gebruiker" class="b-form">
+              <label class="b-veld">Gebruikersnaam<input name="gebruikersnaam" autocomplete="off" autocapitalize="none" required></label>
+              <label class="b-veld">E-mailadres <span class="b-hint">hier gaat de uitnodiging naartoe</span><input name="email" type="email" autocomplete="off" required></label>
+              <label class="b-veld">Rol
+                <select name="rol"><option value="redacteur">Redacteur</option><option value="beheerder">Beheerder</option></select>
+              </label>
+              <p class="b-fout" role="alert" hidden></p>
+              <button class="knop knop-rood" type="submit">Toevoegen en uitnodigen</button>
+            </form>`;
+
+          const laad = async () => {
+            const { gebruikers } = await api('gebruikers');
+            $('u-lijst').innerHTML = gebruikers.map((g: any) => `
+              <div class="gebruiker">
+                <span>
+                  <strong>${esc(g.naam)}</strong> <span class="rol rol-${esc(g.rol)}">${esc(g.rol)}</span>${g.actief ? '' : ' <span class="rol rol-uitgenodigd">uitgenodigd</span>'}${g.naam === ik!.naam ? ' <span class="b-hint">(jij)</span>' : ''}
+                  <span class="gebruiker-mail">${g.email ? esc(g.email) : 'geen e-mailadres'}</span>
+                </span>
+                <span class="gebruiker-knoppen">
+                  <button type="button" class="b-knop-licht" data-mail="${esc(g.naam)}" data-huidig="${esc(g.email)}">E-mail wijzigen</button>
+                  ${g.email ? `<button type="button" class="b-knop-licht" data-link="${esc(g.naam)}">${g.actief ? 'Wachtwoord-link sturen' : 'Uitnodiging opnieuw sturen'}</button>` : ''}
+                  ${g.naam === ik!.naam ? '' : `<button type="button" class="b-knop-licht gevaar" data-weg="${esc(g.naam)}">Verwijderen</button>`}
+                </span>
+              </div>`).join('');
+          };
+          laad();
+
+          // Laat na het uitnodigen zien of de mail is verstuurd, met de link als reserve
+          const toonUitnodiging = (naam: string, r: { gemaild: boolean; mailFout?: string; link: string }) => {
+            const vak = $('u-uitnodiging');
+            vak.innerHTML = `
+              <p><strong>${r.gemaild ? `Uitnodiging naar ${esc(naam)} gemaild.` : `De mail aan ${esc(naam)} kon niet worden verstuurd.`}</strong>
+              ${r.mailFout ? `<br><span class="b-hint">${esc(r.mailFout)}</span><br>` : ''}
+              ${r.gemaild ? 'Komt hij niet aan? Stuur deze link dan zelf door (48 uur geldig):' : 'Stuur deze link zelf door, bijvoorbeeld via WhatsApp (48 uur geldig):'}</p>
+              <input readonly value="${esc(r.link)}" aria-label="Uitnodigingslink">`;
+            vak.hidden = false;
+            vak.querySelector('input')!.addEventListener('focus', (e) => (e.target as HTMLInputElement).select());
+          };
+
+          $('u-lijst').addEventListener('click', async (e) => {
+            const knop = (e.target as HTMLElement).closest<HTMLElement>('button');
+            if (!knop) return;
+            try {
+              if (knop.dataset.weg) {
+                const naam = knop.dataset.weg;
+                if (!confirm(`${naam} verwijderen? Deze persoon kan dan niet meer inloggen.`)) return;
+                await api('gebruiker-verwijderen', { gebruikersnaam: naam });
+                toast(`${naam} is verwijderd.`);
+              } else if (knop.dataset.link) {
+                toonUitnodiging(knop.dataset.link, await api('gebruiker-uitnodigen', { gebruikersnaam: knop.dataset.link }));
+              } else if (knop.dataset.mail) {
+                const email = prompt(`E-mailadres van ${knop.dataset.mail}:`, knop.dataset.huidig ?? '');
+                if (email === null) return;
+                await api('gebruiker-email', { gebruikersnaam: knop.dataset.mail, email: email.trim() });
+                if (knop.dataset.mail === ik!.naam) ik!.email = email.trim();
+                toast('E-mailadres opgeslagen.');
+              }
+              laad();
+            } catch (err) { toast((err as Error).message, 'fout'); }
+          });
+
+          $('f-gebruiker').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const form = e.target as HTMLFormElement;
+            const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
+            const knop = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+            knop.disabled = true;
+            try {
+              const r = await api('gebruiker-toevoegen', d);
+              form.reset();
+              formFout(form);
+              toonUitnodiging(d.gebruikersnaam.toLowerCase(), r);
+              laad();
+            } catch (err) { formFout(form, (err as Error).message); }
+            finally { knop.disabled = false; }
+          });
+        },
+      },
+      {
+        id: 'mail', alleenBeheerder: true,
+        titel: 'Mail-instellingen',
+        uitleg: 'Via welke mailserver de site uitnodigingen en wachtwoord-links verstuurt. Gebruik de gegevens van een mailadres van de club; die vind je bij je mailprovider of hosting. Laat de server leeg om de standaardmail van de hosting te gebruiken.',
+        async maak(paneel) {
+          paneel.innerHTML = '<span class="skelet" style="width: 60%;"></span>';
+          const { instellingen: c } = await api('mail-instellingen');
+          paneel.innerHTML = `
+            <form id="f-mail" class="b-form">
+              <label class="b-veld">SMTP-server <span class="b-hint">bijv. smtp.jouwprovider.nl</span><input name="host" value="${esc(c.host)}" autocomplete="off" autocapitalize="none"></label>
+              <label class="b-veld">Beveiliging
+                <select name="beveiliging">
+                  <option value="starttls" ${c.beveiliging === 'starttls' ? 'selected' : ''}>STARTTLS (meestal poort 587)</option>
+                  <option value="ssl" ${c.beveiliging === 'ssl' ? 'selected' : ''}>SSL/TLS (meestal poort 465)</option>
+                  <option value="geen" ${c.beveiliging === 'geen' ? 'selected' : ''}>Geen (afgeraden)</option>
+                </select>
+              </label>
+              <label class="b-veld smal">Poort<input name="poort" type="number" min="1" max="65535" value="${esc(c.poort)}"></label>
+              <label class="b-veld">Gebruikersnaam <span class="b-hint">meestal het volledige mailadres</span><input name="gebruikersnaam" value="${esc(c.gebruikersnaam)}" autocomplete="off" autocapitalize="none"></label>
+              <label class="b-veld">Wachtwoord
+                <span class="wachtwoord-wrap">
+                  <input name="wachtwoord" type="password" autocomplete="new-password" placeholder="${c.wachtwoordIngesteld ? 'Ingesteld; leeg laten om te houden' : ''}">
+                  <button type="button" class="toon-wachtwoord" aria-label="Wachtwoord tonen">Toon</button>
+                </span>
+              </label>
+              <label class="b-veld">Afzenderadres <span class="b-hint">meestal hetzelfde als de gebruikersnaam</span><input name="van" type="email" value="${esc(c.van)}" required></label>
+              <label class="b-veld">Afzendernaam<input name="vanNaam" value="${esc(c.vanNaam)}"></label>
+              <p class="b-fout" role="alert" hidden></p>
+              <button class="knop knop-rood" type="submit">Opslaan</button>
+            </form>
+            <h3 class="b-sub">Testmail sturen</h3>
+            <form id="f-mailtest" class="b-form">
+              <label class="b-veld">Naar<input name="aan" type="email" value="${esc(ik!.email)}" required></label>
+              <p class="b-fout" role="alert" hidden></p>
+              <button class="knop knop-rood" type="submit">Testmail sturen</button>
+            </form>`;
+
+          // Het testformulier telt niet als "niet-opgeslagen wijziging"
+          let mailGewijzigd = false;
+          for (const soort of ['input', 'change']) {
+            $('f-mail').addEventListener(soort, () => { mailGewijzigd = true; });
+            $('f-mailtest').addEventListener(soort, (e) => e.stopPropagation());
+          }
+
+          const poort = paneel.querySelector<HTMLInputElement>('[name="poort"]')!;
+          paneel.querySelector<HTMLSelectElement>('[name="beveiliging"]')!.addEventListener('change', (e) => {
+            poort.value = { starttls: '587', ssl: '465', geen: '25' }[(e.target as HTMLSelectElement).value]!;
+          });
+          paneel.querySelector<HTMLButtonElement>('.toon-wachtwoord')!.addEventListener('click', (e) => {
+            const b = e.currentTarget as HTMLButtonElement;
+            const input = b.previousElementSibling as HTMLInputElement;
+            input.type = input.type === 'password' ? 'text' : 'password';
+            b.textContent = input.type === 'password' ? 'Toon' : 'Verberg';
+          });
+
+          $('f-mail').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const form = e.target as HTMLFormElement;
+            try {
+              await api('mail-instellingen', Object.fromEntries(new FormData(form)));
+              gewijzigd = mailGewijzigd = false;
+              formFout(form);
+              const ww = form.querySelector<HTMLInputElement>('[name="wachtwoord"]')!;
+              if (ww.value) { ww.value = ''; ww.placeholder = 'Ingesteld; leeg laten om te houden'; }
+              toast('Mail-instellingen opgeslagen. Stuur een testmail om te controleren.');
+            } catch (err) { formFout(form, (err as Error).message); }
+          });
+
+          $('f-mailtest').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const form = e.target as HTMLFormElement;
+            const knop = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+            if (mailGewijzigd) return formFout(form, 'Sla eerst de instellingen op.');
+            knop.disabled = true;
+            knop.textContent = 'Versturen…';
+            try {
+              await api('mail-test', Object.fromEntries(new FormData(form)));
+              formFout(form, 'Testmail verstuurd. Kijk in je inbox (en in de spam).', true);
+            } catch (err) { formFout(form, (err as Error).message); }
+            finally { knop.disabled = false; knop.textContent = 'Testmail sturen'; }
+          });
+        },
+      },
+    ];
+
+    // ---------- Beheerscherm ----------
+
+    let huidig: Onderdeel | null = null;
+
+    function toonBeheer() {
+      toonScherm('scherm-beheer');
+      $('wie').textContent = ik!.naam;
+      const zichtbaar = onderdelen.filter((o) => !o.alleenBeheerder || ik!.rol === 'beheerder');
+      $('menu').innerHTML = zichtbaar.map((o) => `<button type="button" class="b-menu-item" data-id="${o.id}">${esc(o.titel)}</button>`).join('');
+      const vanAdres = zichtbaar.find((o) => o.id === location.hash.slice(1));
+      open(vanAdres ?? zichtbaar[0]);
+    }
+
+    $('menu').addEventListener('click', (e) => {
+      const id = (e.target as HTMLElement).closest<HTMLElement>('[data-id]')?.dataset.id;
+      const o = onderdelen.find((x) => x.id === id);
+      if (o && o !== huidig) open(o);
+    });
+
+    async function open(o: Onderdeel) {
+      if (gewijzigd && !confirm('Je hebt wijzigingen die nog niet zijn opgeslagen. Weggaan zonder opslaan?')) return;
+      gewijzigd = false;
+      huidig = o;
+      history.replaceState(null, '', `#${o.id}`);
+      document.querySelectorAll<HTMLElement>('.b-menu-item').forEach((b) => b.setAttribute('aria-current', String(b.dataset.id === o.id)));
+
+      const paneel = $('paneel');
+      paneel.innerHTML = `
+        <div class="b-paneel-kop">
+          <h2 class="kop kop-m">${esc(o.titel)}</h2>
+          ${o.bekijk ? `<a class="b-link" href="${pad(o.bekijk)}" target="_blank" rel="noopener">Bekijk op de site ↗</a>` : ''}
+        </div>
+        <p class="b-uitleg">${esc(o.uitleg)}</p>
+        <div id="inhoud"><span class="skelet" style="width: 60%;"></span></div>
+        ${o.sleutel ? `<div class="b-opslaan"><span id="opslaan-status" class="b-hint"></span><button class="knop knop-rood" type="button" id="opslaan">Opslaan</button></div>` : ''}`;
+      paneel.focus({ preventScroll: true });
+      window.scrollTo({ top: 0 });
+
+      try {
+        const data = o.sleutel ? (await api('lees', undefined, `&sleutel=${o.sleutel}`)).data : null;
+        const inhoud = $('inhoud');
+        inhoud.innerHTML = '';
+        const verzamel = await o.maak(inhoud, data);
+        inhoud.addEventListener('input', markeer);
+        inhoud.addEventListener('change', markeer);
+
+        if (o.sleutel && verzamel) {
+          $('opslaan').addEventListener('click', async () => {
+            const knop = $<HTMLButtonElement>('opslaan');
+            knop.disabled = true;
+            knop.textContent = 'Opslaan…';
+            try {
+              await api('opslaan', { sleutel: o.sleutel, data: verzamel() });
+              gewijzigd = false;
+              $('opslaan-status').textContent = `Opgeslagen om ${new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })}`;
+              toast('Opgeslagen. De wijziging staat direct op de site.');
+            } catch (err) {
+              toast((err as Error).message, 'fout');
+            } finally {
+              knop.disabled = false;
+              knop.textContent = 'Opslaan';
+            }
+          });
+        }
+      } catch (err) {
+        $('inhoud').innerHTML = `<p class="b-fout">${esc((err as Error).message)}</p>`;
+      }
+    }
+
+    // Ctrl/Cmd + S slaat op
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 's' && document.getElementById('opslaan')) {
+        e.preventDefault();
+        $('opslaan').click();
+      }
+    });
+
+    start();
+  </script>
+</body>
+</html>
