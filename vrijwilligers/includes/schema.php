@@ -68,9 +68,9 @@ function bijwerkenDatabase(PDO $pdo): void
 
     // Eenmalige overstap, herkenbaar aan de kolom tasks.main_task_id (die komt er als laatste bij)
     if (!$pdo->query("SHOW COLUMNS FROM tasks LIKE 'main_task_id'")->fetch()) {
-        // Wie bij een subtaak stond, komt bij de taak erboven. De oude regels in "assignments"
-        // blijven staan als reservekopie; de app gebruikt ze niet meer.
-        $pdo->exec("
+        // Wie bij een subtaak stond, komt bij de taak erboven (alleen als de oude tabel
+        // "assignments" er nog is; die is na de overstap opgeruimd).
+        if ($pdo->query("SHOW TABLES LIKE 'assignments'")->fetch()) $pdo->exec("
             INSERT INTO task_assignments (task_id, volunteer_id)
             SELECT DISTINCT s.task_id, a.volunteer_id
             FROM assignments a

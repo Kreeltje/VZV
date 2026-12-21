@@ -10,9 +10,8 @@ if (!$id) {
 }
 
 /*
- * Eerst planning en bijlagen verwijderen, daarna de subtaak.
+ * Eerst de bijlagen verwijderen, daarna de subtaak.
  */
-$pdo->prepare("DELETE FROM assignments WHERE subtask_id = ?")->execute([$id]);
 verwijderBijlagen($pdo, 'subtask_id', $id);
 $pdo->prepare("DELETE FROM subtasks WHERE id = ?")->execute([$id]);
 

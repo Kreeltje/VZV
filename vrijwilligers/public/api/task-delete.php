@@ -11,13 +11,12 @@ if (!$id) {
 }
 
 /*
- * Bij elke subtaak: planning en bijlagen verwijderen.
+ * Bij elke subtaak: bijlagen verwijderen.
  */
 $stmt = $pdo->prepare("SELECT id FROM subtasks WHERE task_id = ?");
 $stmt->execute([$id]);
 
 foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $subtaskId) {
-    $pdo->prepare("DELETE FROM assignments WHERE subtask_id = ?")->execute([$subtaskId]);
     verwijderBijlagen($pdo, 'subtask_id', (int)$subtaskId);
 }
 

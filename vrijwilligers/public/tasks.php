@@ -3,11 +3,9 @@
 require '../includes/auth.php';
 require '../includes/config.php';
 require '../includes/schema.php';
-require '../includes/voorstel-indeling.php';
 include '../includes/header.php';
 
 $hoofdtaken = hoofdtaken($pdo);
-$voorstel = voorstelIndeling($pdo);
 
 $tasks = $pdo->query("
     SELECT
@@ -34,11 +32,6 @@ if ($los) {
     usort($los, fn($a, $b) => strcasecmp($a['name'], $b['name']));
     array_unshift($groepen, ['id' => 0, 'naam' => 'Nog indelen', 'taken' => $los]);
 }
-
-// Voorstel per hoofdtaak, voor de uitleg bij de knop
-$namen = array_column($tasks, 'name', 'id');
-$voorstelPerHoofdtaak = [];
-foreach ($voorstel as $tid => $h) $voorstelPerHoofdtaak[$h][] = $namen[$tid] ?? '';
 
 // Kleine regel onder de taaknaam: type · datum · locatie · stappen
 function taakMeta(array $t): string
@@ -67,28 +60,6 @@ function taakMeta(array $t): string
         </a>
     </div>
 </div>
-
-<?php if ($voorstel): ?>
-<div class="vzv-voorstel mx-3">
-    <div class="d-flex flex-wrap align-items-center gap-2">
-        <div class="flex-grow-1">
-            <strong><?= count($voorstel) ?> taken kunnen in één keer ingedeeld worden.</strong>
-            <a class="small ms-1" data-bs-toggle="collapse" href="#voorstelDetails" role="button" aria-expanded="false">Bekijk voorstel</a>
-        </div>
-        <button type="button" class="btn btn-success btn-sm" id="voorstelToepassen">
-            <i class="bi bi-magic"></i> Indeling toepassen
-        </button>
-    </div>
-    <div class="collapse" id="voorstelDetails">
-        <dl class="vzv-voorstel-lijst mb-0 mt-2">
-            <?php foreach ($voorstelPerHoofdtaak as $h => $lijst): ?>
-                <dt><?= e($h) ?></dt>
-                <dd><?= e(implode(', ', $lijst)) ?></dd>
-            <?php endforeach; ?>
-        </dl>
-    </div>
-</div>
-<?php endif; ?>
 
 <?php if (!$groepen): ?>
     <p class="m-3 text-body-secondary">Er zijn nog geen taken. Begin met een hoofdtaak, bijvoorbeeld "Acties" of "Evenementen".</p>
@@ -200,17 +171,6 @@ function taakMeta(array $t): string
     document.getElementById('allesOpen')?.addEventListener('click', (e) => { e.preventDefault(); groepen.forEach((g) => zet(g, true)); bewaar(); });
     document.getElementById('allesDicht')?.addEventListener('click', (e) => { e.preventDefault(); groepen.forEach((g) => zet(g, false)); bewaar(); });
 })();
-
-document.getElementById('voorstelToepassen')?.addEventListener('click', async function () {
-    this.disabled = true;
-    const resultaat = await apiPost('api/indeling-toepassen.php', new FormData());
-    if (resultaat) {
-        showToast(resultaat.aantal + ' taken ingedeeld');
-        setTimeout(() => location.reload(), 800);
-    } else {
-        this.disabled = false;
-    }
-});
 
 // Snel indelen: hoofdtaak kiezen en meteen opslaan; daarna (als er even niets gekozen wordt) herladen
 document.querySelectorAll('.kiesHoofdtaak').forEach((keuze) => {
