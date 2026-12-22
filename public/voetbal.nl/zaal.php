@@ -158,18 +158,24 @@ function zaalStandenUitHtml(string $html): array
         foreach ($td as $cel) {
             if (preg_match('/^poule\s+\S/i', $cel)) { $poule = zaalPoule($cel); continue 2; }
         }
-        // Teamregel: positie, team, G, W, GL, V, PNT, DV, DT, DS
-        if ($poule === '' || !preg_match('/^\d+$/', $td[1] ?? '') || ($td[2] ?? '') === '' || !preg_match('/^\d+$/', $td[7] ?? '')) continue;
+        // Teamregel: positie, team, G, W, GL, V, PNT, DV, DT, DS. Waar die begint, verschilt
+        // (SZVV zet er soms lege kolommen voor): zoek de eerste cel met een getal en daarna een teamnaam.
+        if ($poule === '') continue;
+        $td = array_values(array_filter($td, fn($c) => $c !== ''));
+        $i = 0;
+        while ($i < count($td) && !preg_match('/^\d+$/', $td[$i])) $i++;
+        $r = array_slice($td, $i);
+        if (!preg_match('/^\d+$/', $r[0] ?? '') || preg_match('/^-?\d+$/', $r[1] ?? '0') || !preg_match('/^\d+$/', $r[6] ?? '')) continue;
         $standen[$poule][] = [
-            'positie'  => (int) $td[1],
-            'team'     => $td[2],
-            'gespeeld' => (int) ($td[3] ?? 0),
-            'gewonnen' => (int) ($td[4] ?? 0),
-            'gelijk'   => (int) ($td[5] ?? 0),
-            'verloren' => (int) ($td[6] ?? 0),
-            'punten'   => (int) $td[7],
-            'voor'     => (int) ($td[8] ?? 0),
-            'tegen'    => (int) ($td[9] ?? 0),
+            'positie'  => (int) $r[0],
+            'team'     => $r[1],
+            'gespeeld' => (int) ($r[2] ?? 0),
+            'gewonnen' => (int) ($r[3] ?? 0),
+            'gelijk'   => (int) ($r[4] ?? 0),
+            'verloren' => (int) ($r[5] ?? 0),
+            'punten'   => (int) $r[6],
+            'voor'     => (int) ($r[7] ?? 0),
+            'tegen'    => (int) ($r[8] ?? 0),
         ];
     }
     return array_filter($standen, fn($regels) => (bool) array_filter($regels, fn($r) => preg_match('/^VZV\b/i', $r['team'])));
