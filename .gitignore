@@ -33,3 +33,9 @@ Screenshot_*.jpg
 
 # Oude kopie van de planning-app
 vrijwilligers_oud/
+
+# Meldadres voor foutmails (e-mailadres): alleen op de server
+meldadres.txt
+
+# Eigen instellingen van Claude Code
+.claude/settings.local.json

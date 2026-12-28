@@ -7,6 +7,7 @@
 //
 // Op de site heten de teams gewoon "VZV 1", "VZV Vr 1", "VZV O15-1" (zonder sponsornaam).
 
+require_once __DIR__ . '/szvv.php';
 require_once __DIR__ . '/zaal.php'; // zaalInstellingen, zaalHaal, zaalSchrijf, zaalAbsoluut, ZAAL_SITE
 
 const ZVV_VZV = '/^VZV,\s*ZVV\b/i';
@@ -96,46 +97,54 @@ function zvvHallen(string $origin): array
     return $uit;
 }
 
-// Wedstrijden van VZV uit de wedstrijdkalender.
-// Regel: datum, sporthal, tijd, competitie, thuis, uit, (leeg), score thuis, "-", score uit
-function zvvWedstrijdenUitHtml(string $html, array $hallen = []): array
+// Wedstrijden uit de wedstrijdkalender; standaard alleen die van VZV.
+// Gelezen op betekenis: een datum (21-08-2026), daarna de sporthal, een tijd (20:40), de competitie,
+// de twee teams en eventueel de score ("8", "-", "2"). Extra of lege kolommen maken niet uit.
+function zvvWedstrijdenUitHtml(string $html, array $hallen = [], bool $alles = false): array
 {
     $amsterdam = new DateTimeZone('Europe/Amsterdam');
     $uit = [];
-    preg_match_all('~<tr\b([^>]*)>(.*?)</tr>~is', zvvUtf8($html), $rijen, PREG_SET_ORDER);
-    foreach ($rijen as [, $attributen, $rij]) {
-        $td = zvvCellen($rij);
-        if (count($td) < 6 || !preg_match('/^(\d{2})-(\d{2})-(\d{4})$/', $td[0], $d) || !preg_match('/^(\d{1,2}):(\d{2})$/', $td[2], $t)) continue;
-        $thuisVzv = (bool) preg_match(ZVV_VZV, $td[4]);
-        if (!$thuisVzv && !preg_match(ZVV_VZV, $td[5])) continue;
+    foreach (szvvRegels($html) as [$attributen, $td, $rij]) {
+        $d = $t = null;
+        foreach ($td as $i => $cel) {
+            if ($d === null && preg_match('/^(\d{2})-(\d{2})-(\d{4})$/', $cel, $dm)) $d = $i;
+            elseif ($d !== null && preg_match('/^(\d{1,2}):(\d{2})$/', $cel, $tm)) { $t = $i; break; }
+        }
+        if ($d === null || $t === null) continue;
+        $tussen = array_values(array_filter(array_slice($td, $d + 1, $t - $d - 1), 'strlen'));
+        $na = array_values(array_filter(array_slice($td, $t + 1), 'strlen'));
+        if (count($na) < 3) continue;
+        [$competitie, $thuis, $tegen] = $na;
+        $thuisVzv = (bool) preg_match(ZVV_VZV, $thuis);
+        if (!$alles && !$thuisVzv && !preg_match(ZVV_VZV, $tegen)) continue;
 
-        $moment = new DateTime(sprintf('%s-%s-%s %02d:%02d:00', $d[3], $d[2], $d[1], $t[1], $t[2]), $amsterdam);
-        // De scores staan in de cellen rond het "-" na de teams
-        $streep = array_search('-', array_slice($td, 6, null, true), true);
-        $a = $streep !== false ? ($td[$streep - 1] ?? '') : '';
-        $b = $streep !== false ? ($td[$streep + 1] ?? '') : '';
+        $moment = new DateTime(sprintf('%s-%s-%s %02d:%02d:00', $dm[3], $dm[2], $dm[1], $tm[1], $tm[2]), $amsterdam);
+        // De score: getal, "-", getal na de teams
+        $a = $na[3] ?? '';
+        $b = ($na[4] ?? '') === '-' ? ($na[5] ?? '') : '';
         $gespeeld = preg_match('/^\d+$/', $a) && preg_match('/^\d+$/', $b);
+        $hal = $tussen[0] ?? '';
 
         $uit[] = [
             // Vaste code (voor de agenda), boven de Sportlink-wedstrijdcodes: het wedstrijdnummer van SZVV
             // (openOverlay('100330304')), dat gelijk blijft als de wedstrijd verzet wordt. Zonder nummer
             // (zou niet moeten voorkomen) de oude manier, op datum en teams.
-            'code'       => preg_match("~openOverlay\\('(\\d{1,10})'\\)~", $attributen, $nr)
+            'code'       => preg_match("~openOverlay\\('(\\d{1,10})'\\)~", $attributen . $rij, $nr)
                 ? 20000000000 + (int) $nr[1]
-                : 10000000000 + crc32($moment->format('Y-m-d') . '|' . $td[4] . '|' . $td[5]),
+                : 10000000000 + crc32($moment->format('Y-m-d') . '|' . $thuis . '|' . $tegen),
             'datum'      => $moment->format('Y-m-d\TH:i:sP'),
             'tijd'       => $moment->format('H:i'),
-            'team'       => zvvTeamNaam($thuisVzv ? $td[4] : $td[5]),
-            'thuis'      => zvvNaam($td[4]),
-            'uit'        => zvvNaam($td[5]),
+            'team'       => zvvTeamNaam($thuisVzv ? $thuis : $tegen),
+            'thuis'      => zvvNaam($thuis),
+            'uit'        => zvvNaam($tegen),
             'thuiswedstrijd' => $thuisVzv,
-            'hal'        => zvvHal($td[1]),
-            'adres'      => $hallen[$td[1]]['adres'] ?? null,
-            'plaats'     => $hallen[$td[1]]['plaats'] ?? null,
-            'competitie' => $td[3],
+            'hal'        => zvvHal($hal),
+            'adres'      => $hallen[$hal]['adres'] ?? null,
+            'plaats'     => $hallen[$hal]['plaats'] ?? null,
+            'competitie' => $competitie,
             'uitslag'    => $gespeeld ? "$a-$b" : null,
             // SZVV: vet = definitief, schuin = nog in behandeling (concept, kan nog verschuiven)
-            'concept'    => !$gespeeld && (bool) preg_match('~^\s*<td\b[^>]*>\s*<i>~i', $rij),
+            'concept'    => !$gespeeld && (bool) preg_match('~<i>\s*\d{2}-\d{2}-\d{4}~i', $rij), // datum in schuine letters
         ];
     }
     usort($uit, fn($x, $y) => strcmp($x['datum'], $y['datum']));
@@ -153,35 +162,47 @@ function zvvCompetities(string $html): array
     return $uit;
 }
 
-// Stand: kopregel "team | gespeeld | gewonnen | gelijk | verloren | punten | voor | tegen | saldo | strafpunten"
-function zvvStandUitHtml(string $html): array
+// Stand van één klasse. De kolommen volgen uit de kopregel ("team gespeeld gewonnen gelijk verloren
+// punten voor tegen saldo strafpunten"), dus een extra of verschoven kolom maakt niet uit.
+// Klopt de stand niet (zie szvvStandFout), dan een lege lijst; de reden staat in $fout.
+function zvvStandUitHtml(string $html, ?string &$fout = null): array
 {
     $uit = [];
-    preg_match_all('~<tr\b[^>]*>(.*?)</tr>~is', zvvUtf8($html), $rijen);
-    $kolommen = null;
-    foreach ($rijen[1] as $rij) {
-        $td = zvvCellen($rij);
-        if ($kolommen === null) {
-            if (in_array('gespeeld', array_map('mb_strtolower', $td), true)) $kolommen = array_flip(array_map('mb_strtolower', $td));
-            continue;
-        }
-        $team = $td[$kolommen['team'] ?? 0] ?? '';
-        if ($team === '' || !preg_match('/^-?\d+$/', $td[$kolommen['punten'] ?? 5] ?? '')) continue;
-        $getal = fn($k) => (int) ($td[$kolommen[$k] ?? -1] ?? 0);
-        $uit[] = [
-            'positie'  => count($uit) + 1,
-            'team'     => zvvNaam($team),
-            'gespeeld' => $getal('gespeeld'),
-            'gewonnen' => $getal('gewonnen'),
-            'gelijk'   => $getal('gelijk'),
-            'verloren' => $getal('verloren'),
-            'punten'   => $getal('punten'),
-            'voor'     => $getal('voor'),
-            'tegen'    => $getal('tegen'),
-            'eigen'    => (bool) preg_match(ZVV_VZV, $team),
-        ];
+    $kol = null;
+    foreach (szvvRegels($html) as [, $td]) {
+        if ($kol === null) { $kol = szvvKolommen($td); continue; }
+        if (!($r = szvvStandRegel($td, $kol))) continue;
+        $uit[] = $r;
     }
-    return $uit;
+    $fout = $kol === null ? 'geen kopregel gevonden' : szvvStandFout($uit);
+    if ($fout) return [];
+    return array_map(fn($r, $i) => [
+        'positie'  => $i + 1,
+        'team'     => zvvNaam($r['team']),
+        'gespeeld' => $r['gespeeld'],
+        'gewonnen' => $r['gewonnen'],
+        'gelijk'   => $r['gelijk'],
+        'verloren' => $r['verloren'],
+        'punten'   => $r['punten'],
+        'voor'     => $r['voor'],
+        'tegen'    => $r['tegen'],
+        'eigen'    => (bool) preg_match(ZVV_VZV, $r['team']),
+    ], $uit, array_keys($uit));
+}
+
+// Stand van een klasse uitgerekend uit de uitslagen in de wedstrijdkalender (reserve)
+function zvvStandUitUitslagen(array $alleWedstrijden, string $competitie): array
+{
+    $uitslagen = [];
+    $teams = [];
+    foreach ($alleWedstrijden as $w) {
+        if (mb_strtolower($w['competitie']) !== mb_strtolower($competitie)) continue;
+        $teams[$w['thuis']] = $teams[$w['uit']] = true;
+        if ($w['uitslag'] !== null && preg_match('/^(\d+)-(\d+)$/', $w['uitslag'], $s)) {
+            $uitslagen[] = ['thuis' => $w['thuis'], 'uit' => $w['uit'], 'a' => (int) $s[1], 'b' => (int) $s[2]];
+        }
+    }
+    return array_map(fn($r) => $r + ['eigen' => (bool) preg_match('/^VZV\b/', $r['team'])], szvvStandUitUitslagen($uitslagen, array_keys($teams)));
 }
 
 function zvvPost(string $url, array $velden): string
@@ -273,7 +294,16 @@ function ververZaalvoetbal(string $cacheDir, int $maxLeeftijd): void
         if ($nieuw) zaalSchrijf($hallenBestand, $hallen = $nieuw);
         else @touch($hallenBestand); // niet bij elke ronde opnieuw proberen
     }
-    $wedstrijden = zvvWedstrijdenUitHtml($html, $hallen);
+    // Alle wedstrijden (die van de andere teams zijn nodig om zelf een stand uit te rekenen)
+    $alle = zvvWedstrijdenUitHtml($html, $hallen, true);
+    $wedstrijden = array_values(array_filter($alle, fn($w) => preg_match('/^VZV\b/', $w['thuis']) || preg_match('/^VZV\b/', $w['uit'])));
+
+    // Ineens niets of veel minder te lezen: waarschijnlijk een andere opmaak. Dan de vorige gegevens houden.
+    $vorige = is_file($bestand) ? (json_decode((string) file_get_contents($bestand), true) ?: []) : [];
+    $fout = szvvWedstrijdenFout(count($wedstrijden), count($vorige['wedstrijden'] ?? []));
+    szvvMelding($cacheDir, 'zaalvoetbal: programma', $fout);
+    if ($fout) return;
+
     $dagen = array_values(array_unique(array_map(fn($w) => substr($w['datum'], 0, 10), $wedstrijden)));
     $status['eerste'] = $dagen ? min($dagen) : null;
     $status['laatste'] = $dagen ? max($dagen) : null;
@@ -294,16 +324,36 @@ function ververZaalvoetbal(string $cacheDir, int $maxLeeftijd): void
     }
     uksort($teams, 'zvvTeamVolgorde');
 
-    // Standen van de klassen waarin VZV speelt; lukt het niet, dan de vorige houden
-    $vorige = is_file($bestand) ? (json_decode((string) file_get_contents($bestand), true) ?: []) : [];
+    // Standen van de klassen waarin VZV speelt: van de standenpagina als die klopt; anders de vorige
+    // stand; en als die er niet is zelf uitgerekend uit de uitslagen. (In de wedstrijdkalender
+    // ontbreken soms wedstrijden die SZVV wel meetelt, dus de vorige stand is meestal preciezer.)
     $standen = $vorige['standen'] ?? [];
-    $comps = zvvCompetities(zaalHaal($origin . '/standen/standen.php'));
+    $formulier = zaalHaal($origin . '/standen/standen.php');
+    $comps = zvvCompetities($formulier);
+    $fouten = [];
     foreach (array_unique(array_values($teams)) as $competitie) {
         $id = $comps[mb_strtolower(trim($competitie))] ?? null;
-        if ($id === null) continue;
-        $stand = zvvStandUitHtml(zvvPost($origin . '/standen/standen.php', ['comp' => $id, 'submit' => 'OK']));
+        $fout = null;
+        $stand = [];
+        if ($id !== null) {
+            $html = zvvPost($origin . '/standen/standen.php', ['comp' => $id, 'submit' => 'OK']);
+            $stand = $html ? zvvStandUitHtml($html, $fout) : [];
+        } elseif ($formulier !== '') {
+            $fout = 'klasse niet in de keuzelijst van de standenpagina';
+        }
+        if (!$stand && empty($standen[$competitie])) {
+            $berekend = zvvStandUitUitslagen($alle, $competitie);
+            if (array_sum(array_column($berekend, 'gespeeld')) > 0) {
+                $stand = $berekend;
+                if ($fout) $fout .= ', zelf uitgerekend uit de uitslagen';
+            }
+        } elseif (!$stand && $fout) {
+            $fout .= ', de vorige stand blijft staan';
+        }
+        if ($fout) $fouten[] = "$competitie: $fout";
         if ($stand) $standen[$competitie] = $stand;
     }
+    szvvMelding($cacheDir, 'zaalvoetbal: standen', $fouten ? implode('; ', $fouten) : null);
     $standen = array_intersect_key($standen, array_flip(array_values($teams)));
 
     zaalSchrijf($bestand, [

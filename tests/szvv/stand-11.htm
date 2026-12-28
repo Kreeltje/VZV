@@ -1,0 +1,273 @@
+<html>
+	<head>
+		<style type="text/css">
+			body {
+				background: #FFFFFF;
+			}
+			table td {
+				border-bottom: 1px solid #CCC;
+				border-right: 1px solid #CCC;
+				cursor: default;
+			}
+			table th {
+				border-bottom: 1px solid #CCC;
+			}
+			table tfoot tr td {
+				font-weight: bold;
+				border-top: 1px solid #000;
+				border-left: 0;
+				border-bottom: 0;
+			}
+			.clear {
+				border: 0;
+			}
+			.class1 {
+				background-color: #FFFFFF;
+				cursor: default;
+			}
+			.class2 {
+				background-color: #FFFFFF;
+				cursor: default;
+			}
+			.info {
+				font-family: Arial, Helvetica, sans-serif;
+				font-size: 12px;
+				font-weight: bold;
+				text-align: left;
+			}
+			.punt {
+				width: 12px;
+			}
+			.fill {
+				width: 100%;
+			}
+		</style>
+		<link href="../style.css" rel="stylesheet" type="text/css" />
+	</head>
+	<body>
+					<form action="standen.php" method="post" name="selectcomp">
+						<br />
+						<span class="big">standen</span>
+						<br />
+						<br />
+						<table border="0" cellspacing="0">
+							<tr>
+								<td class="clear" width="100" nowrap>competitie</td> 
+								<td nowrap>
+									<select name="comp">
+																					<option value="5" >Hoofdklasse </option>
+																					<option value="10" >1e klasse </option>
+																					<option value="11" selected='selected'>2e klasse </option>
+																					<option value="12" >3e klasse </option>
+																					<option value="13" >4e klasse </option>
+																					<option value="14" >5e klasse </option>
+																					<option value="15" >6e klasse </option>
+																					<option value="16" >7e klasse </option>
+																					<option value="1" >Vrouwen 1e klasse </option>
+																					<option value="2" >Vrouwen 2e klasse </option>
+																					<option value="3" >Vrouwen 3e klasse </option>
+																					<option value="4" >Vrouwen 4e klasse </option>
+																					<option value="6" >O19 1e klasse - najaar </option>
+																					<option value="91" >O19 1e klasse - voorjaar </option>
+																					<option value="7" >O19 2e klasse - najaar </option>
+																					<option value="92" >O19 2e klasse - voorjaar A</option>
+																					<option value="93" >O19 2e klasse - voorjaar B</option>
+																					<option value="8" >O17 - najaar </option>
+																					<option value="99" >O17 - voorjaar A</option>
+																					<option value="100" >O17 - voorjaar B</option>
+																					<option value="27" >O15 - najaar A</option>
+																					<option value="28" >O15 - najaar B</option>
+																					<option value="101" >O15 - voorjaar A</option>
+																					<option value="102" >O15 - voorjaar B</option>
+																					<option value="103" >O15 - voorjaar C</option>
+																			</select>
+									<input style="width: 150px;" name="submit" type="submit" value="OK" />
+								</td>
+							</tr>
+						</table>
+			</form>
+							<table border="0">
+					<tr>
+						<th align="left">team</th>
+						<th align="right">gespeeld</th>
+						<th align="right">gewonnen</th>
+						<th align="right">gelijk</th>
+						<th align="right">verloren</th>
+						<th align="right">punten</th>
+						<th align="right">voor</th>
+						<th align="right">tegen</th>
+						<th align="right">saldo</th>
+						<th align="right" class="clear">strafpunten</th>
+					</tr>
+									<tr>
+						<td width="250px" nowrap>Muggenburg, FC - 1</td>
+						<td align="right" width="80px" nowrap>13</td>
+						<td align="right" width="80px" nowrap>12</td>
+						<td align="right" width="80px" nowrap>1</td>
+						<td align="right" width="80px" nowrap>0</td>
+						<td align="right" width="80px" nowrap>37</td>
+						<td align="right" width="80px" nowrap>73</td>
+						<td align="right" width="80px" nowrap>32</td>
+						<td align="right" width="80px" nowrap>41</td>
+						<td align="right" width="80px" nowrap class="clear">
+						&nbsp;</td>
+					</tr>
+									<tr>
+						<td width="250px" nowrap>Puinhoop United - 1</td>
+						<td align="right" width="80px" nowrap>14</td>
+						<td align="right" width="80px" nowrap>9</td>
+						<td align="right" width="80px" nowrap>3</td>
+						<td align="right" width="80px" nowrap>2</td>
+						<td align="right" width="80px" nowrap>30</td>
+						<td align="right" width="80px" nowrap>55</td>
+						<td align="right" width="80px" nowrap>37</td>
+						<td align="right" width="80px" nowrap>18</td>
+						<td align="right" width="80px" nowrap class="clear">
+						&nbsp;</td>
+					</tr>
+									<tr>
+						<td width="250px" nowrap>Succes - 2 Smid Tante Pietje</td>
+						<td align="right" width="80px" nowrap>14</td>
+						<td align="right" width="80px" nowrap>10</td>
+						<td align="right" width="80px" nowrap>0</td>
+						<td align="right" width="80px" nowrap>4</td>
+						<td align="right" width="80px" nowrap>30</td>
+						<td align="right" width="80px" nowrap>40</td>
+						<td align="right" width="80px" nowrap>37</td>
+						<td align="right" width="80px" nowrap>3</td>
+						<td align="right" width="80px" nowrap class="clear">
+						&nbsp;</td>
+					</tr>
+									<tr>
+						<td width="250px" nowrap>Vios '79 - 6</td>
+						<td align="right" width="80px" nowrap>14</td>
+						<td align="right" width="80px" nowrap>8</td>
+						<td align="right" width="80px" nowrap>1</td>
+						<td align="right" width="80px" nowrap>5</td>
+						<td align="right" width="80px" nowrap>25</td>
+						<td align="right" width="80px" nowrap>52</td>
+						<td align="right" width="80px" nowrap>40</td>
+						<td align="right" width="80px" nowrap>12</td>
+						<td align="right" width="80px" nowrap class="clear">
+						&nbsp;</td>
+					</tr>
+									<tr>
+						<td width="250px" nowrap>Kleine Sluis - 2</td>
+						<td align="right" width="80px" nowrap>12</td>
+						<td align="right" width="80px" nowrap>7</td>
+						<td align="right" width="80px" nowrap>2</td>
+						<td align="right" width="80px" nowrap>3</td>
+						<td align="right" width="80px" nowrap>23</td>
+						<td align="right" width="80px" nowrap>59</td>
+						<td align="right" width="80px" nowrap>44</td>
+						<td align="right" width="80px" nowrap>15</td>
+						<td align="right" width="80px" nowrap class="clear">
+						&nbsp;</td>
+					</tr>
+									<tr>
+						<td width="250px" nowrap>Momeij Moras - 1</td>
+						<td align="right" width="80px" nowrap>14</td>
+						<td align="right" width="80px" nowrap>7</td>
+						<td align="right" width="80px" nowrap>2</td>
+						<td align="right" width="80px" nowrap>5</td>
+						<td align="right" width="80px" nowrap>23</td>
+						<td align="right" width="80px" nowrap>63</td>
+						<td align="right" width="80px" nowrap>51</td>
+						<td align="right" width="80px" nowrap>12</td>
+						<td align="right" width="80px" nowrap class="clear">
+						&nbsp;</td>
+					</tr>
+									<tr>
+						<td width="250px" nowrap>Schagen United - 1</td>
+						<td align="right" width="80px" nowrap>14</td>
+						<td align="right" width="80px" nowrap>6</td>
+						<td align="right" width="80px" nowrap>0</td>
+						<td align="right" width="80px" nowrap>8</td>
+						<td align="right" width="80px" nowrap>18</td>
+						<td align="right" width="80px" nowrap>51</td>
+						<td align="right" width="80px" nowrap>54</td>
+						<td align="right" width="80px" nowrap>-3</td>
+						<td align="right" width="80px" nowrap class="clear">
+						&nbsp;</td>
+					</tr>
+									<tr>
+						<td width="250px" nowrap>NJD7 - 1</td>
+						<td align="right" width="80px" nowrap>14</td>
+						<td align="right" width="80px" nowrap>6</td>
+						<td align="right" width="80px" nowrap>0</td>
+						<td align="right" width="80px" nowrap>8</td>
+						<td align="right" width="80px" nowrap>18</td>
+						<td align="right" width="80px" nowrap>42</td>
+						<td align="right" width="80px" nowrap>46</td>
+						<td align="right" width="80px" nowrap>-4</td>
+						<td align="right" width="80px" nowrap class="clear">
+						&nbsp;</td>
+					</tr>
+									<tr>
+						<td width="250px" nowrap>Ark, FC de - 1 Bloemenlust</td>
+						<td align="right" width="80px" nowrap>14</td>
+						<td align="right" width="80px" nowrap>5</td>
+						<td align="right" width="80px" nowrap>3</td>
+						<td align="right" width="80px" nowrap>6</td>
+						<td align="right" width="80px" nowrap>18</td>
+						<td align="right" width="80px" nowrap>36</td>
+						<td align="right" width="80px" nowrap>47</td>
+						<td align="right" width="80px" nowrap>-11</td>
+						<td align="right" width="80px" nowrap class="clear">
+						&nbsp;</td>
+					</tr>
+									<tr>
+						<td width="250px" nowrap>Vriendschap, Zvv de - 4</td>
+						<td align="right" width="80px" nowrap>14</td>
+						<td align="right" width="80px" nowrap>3</td>
+						<td align="right" width="80px" nowrap>4</td>
+						<td align="right" width="80px" nowrap>7</td>
+						<td align="right" width="80px" nowrap>13</td>
+						<td align="right" width="80px" nowrap>38</td>
+						<td align="right" width="80px" nowrap>43</td>
+						<td align="right" width="80px" nowrap>-5</td>
+						<td align="right" width="80px" nowrap class="clear">
+						&nbsp;</td>
+					</tr>
+									<tr>
+						<td width="250px" nowrap>Vios '79 - 5</td>
+						<td align="right" width="80px" nowrap>13</td>
+						<td align="right" width="80px" nowrap>3</td>
+						<td align="right" width="80px" nowrap>3</td>
+						<td align="right" width="80px" nowrap>7</td>
+						<td align="right" width="80px" nowrap>12</td>
+						<td align="right" width="80px" nowrap>38</td>
+						<td align="right" width="80px" nowrap>46</td>
+						<td align="right" width="80px" nowrap>-8</td>
+						<td align="right" width="80px" nowrap class="clear">
+						&nbsp;</td>
+					</tr>
+									<tr>
+						<td width="250px" nowrap>Sparta '67 - 1</td>
+						<td align="right" width="80px" nowrap>14</td>
+						<td align="right" width="80px" nowrap>2</td>
+						<td align="right" width="80px" nowrap>3</td>
+						<td align="right" width="80px" nowrap>9</td>
+						<td align="right" width="80px" nowrap>9</td>
+						<td align="right" width="80px" nowrap>30</td>
+						<td align="right" width="80px" nowrap>49</td>
+						<td align="right" width="80px" nowrap>-19</td>
+						<td align="right" width="80px" nowrap class="clear">
+						&nbsp;</td>
+					</tr>
+									<tr>
+						<td width="250px" nowrap>VZV, ZVV - 1 Rowa</td>
+						<td align="right" width="80px" nowrap>14</td>
+						<td align="right" width="80px" nowrap>0</td>
+						<td align="right" width="80px" nowrap>0</td>
+						<td align="right" width="80px" nowrap>14</td>
+						<td align="right" width="80px" nowrap>0</td>
+						<td align="right" width="80px" nowrap>26</td>
+						<td align="right" width="80px" nowrap>77</td>
+						<td align="right" width="80px" nowrap>-51</td>
+						<td align="right" width="80px" nowrap class="clear">
+						&nbsp;</td>
+					</tr>
+								</table>
+				</body>
+</html>
